@@ -1,5 +1,5 @@
 {
-  "name": "sentinel-temp",
+  "name": "sentinel",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,11 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "next": "16.5.0",
+    "@langchain/mcp-adapters": "^2.0.3",
+    "@langchain/openai": "^1.8.6",
+    "deno": "^2.9.6",
+    "langchain": "^1.6.10",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -19,7 +23,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
