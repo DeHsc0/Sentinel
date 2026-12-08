@@ -1,0 +1,7 @@
+services:
+  app:
+    image: sentinel
+    env_file: .env.local
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:15891:15891"
