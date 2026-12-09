@@ -1,0 +1,7 @@
+// use prisma-8
+
+model User {
+  id          String        @id @onCreate(uuid())
+  username    String        @unique
+  walletAddress   String        @unique
+}

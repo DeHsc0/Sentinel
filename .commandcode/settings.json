@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(bun:*)",
+      "Shell(del:*)",
+      "Shell(node -p \"require('crypto').randomBytes(32).toString('hex')\")"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

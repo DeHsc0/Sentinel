@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getAgent } from "../../ai/agent"
+import { getAgent } from "../../../ai/agent"
 
 export async function GET( req : NextRequest ) {
 
