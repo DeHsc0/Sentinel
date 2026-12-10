@@ -3,7 +3,17 @@
     "allow": [
       "Shell(bun:*)",
       "Shell(del:*)",
-      "Shell(node -p \"require('crypto').randomBytes(32).toString('hex')\")"
+      "Shell(node -p \"require('crypto').randomBytes(32).toString('hex')\")",
+      "Shell(npx tsc --noEmit)",
+      "Shell(.node_modules.bintsc.cmd:*)",
+      "Shell(dir /b node_modules\\.bin\\tsc* 2>nul & dir /b ..\\..\\node_modules\\.bin\\tsc* 2>nul)",
+      "Shell(.node_modules.bintsc.exe:*)",
+      "powershell",
+      "Shell(dir:*)",
+      "Shell(type:*)",
+      "Shell(where:*)",
+      "Shell(cd D:\\DEV\\sentinel\\apps\\web && ls node_modules/@solana 2>/dev/null; echo \"---\"; ls node_modules | grep -i solana)",
+      "Shell(cd D:\\DEV\\sentinel\\apps\\web && ls node_modules/@solana/wallet-adapter-wallets/lib 2>/dev/null; find node_modules/@solana/wallet-adapter-wallets -maxdepth 2 -name \"*.d.ts\" | head)"
     ],
     "deny": [],
     "defaultMode": "default"

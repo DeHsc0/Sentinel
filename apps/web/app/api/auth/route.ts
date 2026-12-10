@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authSchema } from "../../../types/zod"
 import jwt from "jsonwebtoken"
-import { db } from "@repo/database/src/prisma/db"
+import { db } from  "@repo/database/prisma"
 
-export async function POST ( req : NextRequest , res : NextResponse ) {
+export async function POST(req: NextRequest) {
 
     try{
         
@@ -25,18 +25,21 @@ export async function POST ( req : NextRequest , res : NextResponse ) {
     
         })
     
-        const token = jwt.sign({id : validData.data.address} , process.env.JWT_SECRET! )
+        const token = jwt.sign({ id : user.id } , process.env.JWT_SECRET! )
+
+        const response = NextResponse.json({ authenticated : true })
        
-        res.cookies.set("cookie" , token , {
+        response.cookies.set("cookie" , token , {
     
+            httpOnly : true,
             secure : process.env.NODE_ENV == "production",
             sameSite : process.env.NODE_ENV == "production" ? "none" : "lax",
-            maxAge : 30 * 24 * 60 * 60
+            maxAge : 30 * 24 * 60 * 60,
+            path : "/"
     
         })
         
-        return Response.json(JSON.stringify({ authenticated: true }) , { status : 200 })
-
+        return response
 
     } catch (e) {
 

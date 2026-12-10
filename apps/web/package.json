@@ -12,9 +12,14 @@
   },
   "dependencies": {
     "@coingecko/coingecko-mcp": "^9.1.0",
+    "@langchain/langgraph-checkpoint-redis": "^1.1.2",
     "@langchain/mcp-adapters": "^2.0.3",
     "@langchain/openai": "^1.8.6",
     "@repo/ui": "*",
+    "@solana/wallet-adapter-react": "^0.15.40",
+    "@solana/wallet-adapter-react-ui": "^0.9.40",
+    "@solana/wallet-adapter-wallets": "^0.19.40",
+    "@solana/web3.js": "1.98.0",
     "langchain": "^1.6.10",
     "mcp-remote": "^0.18.0",
     "next": "16.3.8",
@@ -25,6 +30,7 @@
   "devDependencies": {
     "@repo/eslint-config": "*",
     "@repo/typescript-config": "*",
+    "@repo/database": "workspace:*",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "26.4.1",
     "@types/react": "19.2.18",

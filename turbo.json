@@ -4,7 +4,8 @@
   "globalPassThroughEnv": [
 
     "COINGECKO_PRO_API_KEY",
-    "OPENAI_API_KEY"
+    "OPENAI_API_KEY",
+    "DATABASE_URL"
 
   ],
   "tasks": {

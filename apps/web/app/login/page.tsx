@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
 type Status = "idle" | "connecting" | "sending" | "done";
 
@@ -8,33 +10,6 @@ type AuthPayload = {
   address: string;
   username: string;
 };
-
-type SolanaProvider = {
-  isPhantom?: boolean;
-  isSolflare?: boolean;
-  isConnected?: boolean;
-  publicKey?: { toString(): string } | null;
-  connect(opts?: { onlyIfTrusted?: boolean }): Promise<{ publicKey: { toString(): string } }>;
-  disconnect(): Promise<void>;
-  on?(event: string, handler: (...args: unknown[]) => void): void;
-  removeListener?(event: string, handler: (...args: unknown[]) => void): void;
-};
-
-declare global {
-  interface Window {
-    solana?: SolanaProvider;
-    solflare?: SolanaProvider;
-    backpack?: SolanaProvider;
-  }
-}
-
-function getProvider(): SolanaProvider | undefined {
-  if (typeof window === "undefined") return undefined;
-  if (window.solana?.isPhantom) return window.solana;
-  if (window.solflare?.isSolflare) return window.solflare;
-  if (window.backpack) return window.backpack;
-  return window.solana;
-}
 
 const page: CSSProperties = {
   display: "grid",
@@ -130,55 +105,22 @@ const statusBase: CSSProperties = {
 };
 
 export default function LoginPage() {
-  const [hasWallet, setHasWallet] = useState<boolean | null>(null);
-  const [account, setAccount] = useState<string | null>(null);
+  const { publicKey } = useWallet();
+  const { setVisible } = useWalletModal();
   const [username, setUsername] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setHasWallet(!!getProvider());
+  const account = publicKey ? publicKey.toString() : null;
 
-    const provider = getProvider();
-    const handleDisconnect = () => {
-      setAccount(null);
-      setStatus("idle");
-    };
-
-    provider?.connect({ onlyIfTrusted: true }).then(
-      (res) => setAccount(res.publicKey.toString()),
-      () => {}
-    );
-
-    provider?.on?.("disconnect", handleDisconnect);
-
-    return () => {
-      provider?.removeListener?.("disconnect", handleDisconnect);
-    };
-  }, []);
-
-  const connectWallet = useCallback(async () => {
+  const connectWallet = useCallback(() => {
     setError(null);
-    const provider = getProvider();
-    if (!provider) {
-      setError("No Solana wallet found. Please install Phantom or Solflare.");
-      return;
-    }
-    setStatus("connecting");
-    try {
-      const res = await provider.connect();
-      setAccount(res.publicKey.toString());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to connect wallet.");
-    } finally {
-      setStatus("idle");
-    }
-  }, []);
+    setVisible(true);
+  }, [setVisible]);
 
   const authenticate = useCallback(async () => {
     setError(null);
-    const provider = getProvider();
-    if (!provider || !account) {
+    if (!account) {
       setError("Connect a wallet first.");
       return;
     }
@@ -254,17 +196,15 @@ export default function LoginPage() {
                 ? "Logging in…"
                 : status === "done"
                   ? "Authenticated."
-                  : hasWallet === false
-                    ? "No Solana wallet detected."
-                    : "")}
+                  : "")}
         </p>
 
         <div style={actions}>
           {!account ? (
             <button
-              style={hasWallet === false || status !== "idle" ? buttonDisabled : button}
+              style={status !== "idle" ? buttonDisabled : button}
               onClick={connectWallet}
-              disabled={hasWallet === false || status !== "idle"}
+              disabled={status !== "idle"}
             >
               Connect Wallet
             </button>

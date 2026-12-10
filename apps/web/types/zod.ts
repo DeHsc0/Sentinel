@@ -4,8 +4,14 @@ const authSchema = z.object({
 
     address : z.string(), 
     username : z.string(), 
-    
 
 })
 
-export { authSchema }
+const querySchema = z.object({
+
+    userQuery : z.string(),
+    conversationId : z.string()
+
+})
+
+export { authSchema  , querySchema}

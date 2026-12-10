@@ -1,6 +1,7 @@
 import { MCPAdapter } from "@langchain/mcp-adapters";
 import { createAgent} from "langchain"
 import { ChatOpenAI } from "@langchain/openai"
+import { getCheckpointer } from "./memory";
 
 async function getAgent () {
 
@@ -30,7 +31,7 @@ async function getAgent () {
 
             baseURL : "https://api.commandcode.ai/provider/v1"
 
-        }
+        }, 
 
     })
 
@@ -38,7 +39,8 @@ async function getAgent () {
         
         model, 
         tools, 
-        systemPrompt : "So you are an helpful agent which has access to MCP tools and just use appropriate tools to full fill user's request and you will only deal with solana and not in anything currency."
+        systemPrompt : "So you are an helpful agent which has access to MCP tools and just use appropriate tools to full fill user's request and you will only deal with solana and not in anything currency.", 
+        checkpointer : await getCheckpointer() 
 
     })
 
