@@ -1,14 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import bs58 from "bs58";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
-type Status = "idle" | "connecting" | "sending" | "done";
+const APP_DOMAIN = typeof window !== "undefined" ? window.location.host : "sentinel";
+const APP_URI = typeof window !== "undefined" ? window.location.origin : "";
+const NONCE_TTL_MS = 10 * 60 * 1000;
 
-type AuthPayload = {
-  address: string;
-  username: string;
+type Status =
+  | "idle"
+  | "connecting"
+  | "requesting-nonce"
+  | "awaiting-signature"
+  | "verifying"
+  | "done";
+
+type AuthResponse = {
+  message?: string;
+  authenticated?: boolean;
 };
 
 const page: CSSProperties = {
@@ -36,6 +47,7 @@ const title: CSSProperties = {
   fontWeight: 600,
   lineHeight: "32px",
   letterSpacing: "-0.02em",
+  margin: 0,
 };
 
 const subtitle: CSSProperties = {
@@ -43,6 +55,7 @@ const subtitle: CSSProperties = {
   lineHeight: "22px",
   color: "var(--foreground)",
   opacity: 0.65,
+  margin: 0,
 };
 
 const address: CSSProperties = {
@@ -55,16 +68,35 @@ const address: CSSProperties = {
   border: "1px solid color-mix(in srgb, var(--foreground) 12%, transparent)",
 };
 
-const input: CSSProperties = {
-  fontFamily: "var(--font-geist-sans)",
-  fontSize: 14,
+const steps: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 8,
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
+};
+
+const step: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: 10,
+  fontSize: 13,
   lineHeight: "20px",
-  color: "var(--foreground)",
-  background: "transparent",
-  padding: "12px 16px",
-  borderRadius: 12,
-  border: "1px solid color-mix(in srgb, var(--foreground) 12%, transparent)",
-  outline: "none",
+  opacity: 0.65,
+};
+
+const stepDot: CSSProperties = {
+  width: 8,
+  height: 8,
+  borderRadius: "50%",
+  border: "1px solid var(--foreground)",
+  flexShrink: 0,
+};
+
+const stepDotActive: CSSProperties = {
+  ...stepDot,
+  background: "var(--foreground)",
 };
 
 const actions: CSSProperties = {
@@ -97,6 +129,15 @@ const buttonDisabled: CSSProperties = {
   cursor: "not-allowed",
 };
 
+const buttonSecondary: CSSProperties = {
+  ...button,
+  background: "transparent",
+  color: "var(--foreground)",
+  border: "1px solid color-mix(in srgb, var(--foreground) 20%, transparent)",
+  height: 40,
+  fontSize: 14,
+};
+
 const statusBase: CSSProperties = {
   fontSize: 13,
   lineHeight: "20px",
@@ -105,57 +146,135 @@ const statusBase: CSSProperties = {
 };
 
 export default function LoginPage() {
-  const { publicKey } = useWallet();
+  const { publicKey, signMessage, connect } = useWallet();
   const { setVisible } = useWalletModal();
-  const [username, setUsername] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const authRunId = useRef(0);
 
   const account = publicKey ? publicKey.toString() : null;
 
-  const connectWallet = useCallback(() => {
+  const busy = status !== "idle" && status !== "done";
+
+  useEffect(() => {
+    if (status !== "done") return;
+    const t = setTimeout(() => {
+      window.location.href = "/";
+    }, 800);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  const authenticate = useCallback(
+    async (address: string) => {
+      const runId = ++authRunId.current;
+
+      const fail = (msg: string) => {
+        if (authRunId.current !== runId) return;
+        setStatus("idle");
+        setError(msg);
+      };
+
+      try {
+        setStatus("requesting-nonce");
+
+        const nonceRes = await fetch("/api/auth/nonce", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ address }),
+        });
+
+        if (!nonceRes.ok) return fail(`Could not get a nonce (status ${nonceRes.status}).`);
+        const { nonce } = (await nonceRes.json()) as { nonce?: string };
+        if (!nonce) return fail("Could not get a nonce.");
+        if (!signMessage)
+          return fail("This wallet does not support message signing.");
+
+        const issuedAt = Date.now();
+
+        const issuedAtDate = new Date(issuedAt).toISOString();
+        const statement = "Sign in with Solana to Sentinel.";
+        const message = [
+          `${APP_DOMAIN} wants you to sign in with your Solana account:`,
+          address,
+          "",
+          statement,
+          "",
+          `URI: ${APP_URI}`,
+          "Version: 1",
+          "Chain ID: solana:devnet",
+          `Nonce: ${nonce}`,
+          `Issued At: ${issuedAtDate}`,
+          `Expiration Time: ${new Date(issuedAt + NONCE_TTL_MS).toISOString()}`,
+        ].join("\n");
+
+        setStatus("awaiting-signature");
+
+        let rawSignature: Uint8Array | null = null;
+        try {
+          const encoded = new TextEncoder().encode(message);
+          const result = await signMessage(encoded);
+          rawSignature = new Uint8Array(result);
+        } catch {
+          return fail("Signature request was rejected or unsupported by this wallet.");
+        }
+
+        setStatus("verifying");
+
+        const res = await fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            address,
+            message,
+            signature: bs58.encode(rawSignature),
+            nonce,
+            username: address,
+          }),
+        });
+
+        if (!res.ok) {
+          const body = (await res.json().catch(() => null)) as AuthResponse | null;
+          return fail(body?.message || `Login failed with status ${res.status}.`);
+        }
+
+        if (authRunId.current !== runId) return;
+        setStatus("done");
+      } catch {
+        return fail("Authentication failed. Please try again.");
+      }
+    },
+    [signMessage]
+  );
+
+  const onConnect = useCallback(() => {
     setError(null);
+    setStatus("connecting");
     setVisible(true);
   }, [setVisible]);
 
-  const authenticate = useCallback(async () => {
-    setError(null);
-    if (!account) {
-      setError("Connect a wallet first.");
-      return;
-    }
-    const trimmedUsername = username.trim();
-    if (!trimmedUsername) {
-      setError("Enter a username first.");
-      return;
-    }
-    try {
-      const payload: AuthPayload = {
-        address: account,
-        username: trimmedUsername,
-      };
-
-      setStatus("sending");
-      const res = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        throw new Error(`Auth request failed with status ${res.status}.`);
-      }
-
-      setStatus("done");
-    } catch (err) {
-      setStatus("idle");
-      setError(err instanceof Error ? err.message : "Authentication failed.");
-    }
-  }, [account, username]);
+  useEffect(() => {
+    if (!account) return;
+    setStatus("idle");
+    authenticate(account);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [account]);
 
   const shortAddress = account
     ? `${account.slice(0, 4)}…${account.slice(-4)}`
     : null;
+
+  const currentStep =
+    status === "requesting-nonce" || status === "connecting"
+      ? 0
+      : status === "awaiting-signature"
+        ? 1
+        : status === "verifying"
+          ? 2
+          : status === "done"
+            ? 3
+            : -1;
+
+  const stepLabels = ["Fetch nonce", "Sign message", "Verify & issue session"];
 
   const statusStyle: CSSProperties = error
     ? { ...statusBase, color: "#d0342c" }
@@ -163,59 +282,77 @@ export default function LoginPage() {
       ? { ...statusBase, color: "#1a7f37" }
       : { ...statusBase, opacity: 0.65 };
 
+  const statusText =
+    error ??
+    (status === "connecting"
+      ? "Connecting wallet…"
+      : status === "requesting-nonce"
+        ? "Requesting nonce…"
+        : status === "awaiting-signature"
+          ? "Waiting for wallet signature…"
+          : status === "verifying"
+            ? "Verifying signature…"
+            : status === "done"
+              ? "Logged in. Redirecting…"
+              : "");
+
   return (
     <main style={page}>
       <div style={card}>
         <h1 style={title}>Log in to Sentinel</h1>
         <p style={subtitle}>
-          Connect your Solana wallet and pick a username to continue.
+          Connect your Solana wallet and sign a one-time message to continue.
         </p>
 
         {account && shortAddress && (
           <div style={address}>{shortAddress}</div>
         )}
 
-        {account && (
-          <input
-            style={input}
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            maxLength={32}
-            autoComplete="off"
-            disabled={status !== "idle"}
-          />
-        )}
+        <ol style={steps}>
+          {stepLabels.map((label, i) => (
+            <li key={label} style={step}>
+              <span
+                style={
+                  i === currentStep || currentStep > i ? stepDotActive : stepDot
+                }
+              />
+              {label}
+            </li>
+          ))}
+        </ol>
 
-        <p style={statusStyle}>
-          {error ??
-            (status === "connecting"
-              ? "Connecting wallet…"
-              : status === "sending"
-                ? "Logging in…"
-                : status === "done"
-                  ? "Authenticated."
-                  : "")}
-        </p>
+        <p style={statusStyle}>{statusText}</p>
 
         <div style={actions}>
           {!account ? (
             <button
-              style={status !== "idle" ? buttonDisabled : button}
-              onClick={connectWallet}
-              disabled={status !== "idle"}
+              style={busy ? buttonDisabled : button}
+              onClick={onConnect}
+              disabled={busy}
             >
               Connect Wallet
             </button>
           ) : (
-            <button
-              style={status !== "idle" ? buttonDisabled : button}
-              onClick={authenticate}
-              disabled={status !== "idle"}
-            >
-              Log In
-            </button>
+            <>
+              <button
+                style={busy ? buttonDisabled : button}
+                onClick={() => authenticate(account)}
+                disabled={busy}
+              >
+                {status === "done" ? "Logged in" : "Sign In"}
+              </button>
+              <button
+                style={buttonSecondary}
+                onClick={() => {
+                  setError(null);
+                  setStatus("idle");
+                  connect().catch(() => {});
+                  setVisible(true);
+                }}
+              >
+                Switch Wallet
+              </button>
+            </>
           )}
         </div>
       </div>

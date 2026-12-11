@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { authSchema } from "../../../types/zod"
 import jwt from "jsonwebtoken"
 import { db } from  "@repo/database/prisma"
+import nacl from "tweetnacl"
+import { getRedis } from "../../../lib/config";
+import bs58 from "bs58"
 
 export async function POST(req: NextRequest) {
 
@@ -9,7 +12,7 @@ export async function POST(req: NextRequest) {
         
         const body = await req.json(); 
     
-        const validData = await authSchema.safeParse(body) 
+        const validData = authSchema.safeParse(body) 
     
         if (!validData.success) return new Response(JSON.stringify({
     
@@ -17,6 +20,33 @@ export async function POST(req: NextRequest) {
             success : false
     
         }))
+
+        const redis = await getRedis()
+
+        const nonce = await redis.hGetAll(validData.data.nonce)
+
+        if (!nonce) return NextResponse.json({
+
+            message : "Please try again"
+
+        })
+
+        const isValid = nacl.sign.detached.verify(
+
+            new TextEncoder().encode(validData.data.message),
+            bs58.decode(validData.data.signature),
+            bs58.decode(validData.data.address)
+
+        )
+
+        if ( !isValid ) return NextResponse.json({
+
+            message : "Invalid Signature",
+            success : false
+
+        })
+
+        await redis.del(validData.data.nonce)
     
         const user = await db.orm.public.User.create({
     

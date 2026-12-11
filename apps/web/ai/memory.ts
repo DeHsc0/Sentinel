@@ -4,7 +4,7 @@ export async function getCheckpointer () {
     
     const checkpointer = await RedisSaver.fromUrl(
     
-        "redis://default:IwOdkvTfISH87OFuxVHCujomIIqepkPr@gold-wellcrafted-hyperspeedy-98501.db.redis.io:12634", 
+        process.env.REDIS_URL!, 
         {
             defaultTTL: 60, 
             refreshOnRead: true
