@@ -3,7 +3,7 @@ import { authSchema } from "../../../types/zod"
 import jwt from "jsonwebtoken"
 import { db } from  "@repo/database/prisma"
 import nacl from "tweetnacl"
-import { getRedis } from "../../../lib/config";
+import { getRedis } from "@repo/config/index";
 import bs58 from "bs58"
 
 export async function POST(req: NextRequest) {

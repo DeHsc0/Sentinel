@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "crypto";
-import { getRedis } from "../../../../lib/config"
+import { getRedis } from "@repo/config/index"
 import { nonceSchema } from "../../../../types/zod"
 
 export async function POST ( req : NextRequest) {

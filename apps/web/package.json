@@ -33,6 +33,7 @@
   "devDependencies": {
     "@repo/eslint-config": "*",
     "@repo/typescript-config": "*",
+    "@repo/config" : "workspace:*",
     "@repo/database": "workspace:*",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "26.4.1",

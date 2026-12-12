@@ -1,10 +1,12 @@
 // use prisma-8
 model User {
-  id            String   @id @onCreate(uuid())
-  username      String   @unique
-  walletAddress String   @unique
-  createdAt     DateTime @default(now())
-  conversations Conversation[]
+  id             String         @id @onCreate(uuid())
+  username       String         @unique
+  telegram       Boolean?       @default(false)
+  telegramChatId String?
+  walletAddress  String         @unique
+  createdAt      DateTime       @default(now())
+  conversations  Conversation[]
 }
 
 model Conversation {
@@ -13,7 +15,7 @@ model Conversation {
   title     String
   chats     Chats[]
   alerts    Alerts[]
-  user User @relation(fields: [userid] , references: [id])
+  user      User     @relation(fields: [userid], references: [id])
   createdAt DateTime @default(now())
   updateAt  DateTime @default(now()) @onUpdate(now())
 }

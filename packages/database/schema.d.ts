@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b558fce6dc2a141bf4c7d834f3bfb5ff0b7763ac17164b8a26b80856a3b1ab63'>;
+  StorageHashBase<'ae9c4908c3b86b2e11479f9704e709bdb7e85316c23ff091d2cdc00aa1e0bbf8'>;
 export type ExecutionHash =
   ExecutionHashBase<'bd57516542c21941dbcfb6f28948cf1bb9fcb7e679cbef61224e2000c35208cd'>;
 export type ProfileHash =
@@ -336,6 +336,8 @@ export namespace Models {
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     id: FieldOutputTypes['public']['User']['id'];
+    telegram: FieldOutputTypes['public']['User']['telegram'];
+    telegramChatId: FieldOutputTypes['public']['User']['telegramChatId'];
     username: FieldOutputTypes['public']['User']['username'];
     walletAddress: FieldOutputTypes['public']['User']['walletAddress'];
     conversations: public_Conversation[];
@@ -570,6 +572,22 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly telegram: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly telegramChatId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly username: {
@@ -820,6 +838,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly telegram: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly telegramChatId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly username: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -848,6 +874,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly telegram: { readonly column: 'telegram' };
+                readonly telegramChatId: { readonly column: 'telegramChatId' };
                 readonly username: { readonly column: 'username' };
                 readonly walletAddress: { readonly column: 'walletAddress' };
               };

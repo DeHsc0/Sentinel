@@ -1,0 +1,19 @@
+{
+  "name": "queue",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "bullmq": "^6.7.14",
+    "ioredis": "^6.1.1"
+  }
+}

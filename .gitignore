@@ -21,6 +21,8 @@ coverage
 # Vercel
 .vercel
 
+.commandcode
+
 # Build Outputs
 .next/
 out/
