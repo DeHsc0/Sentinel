@@ -13,6 +13,7 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "@langchain/mcp-adapters": "^2.0.3",
     "redis": "^6.4.0"
   }
 }

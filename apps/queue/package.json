@@ -13,6 +13,10 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "@langchain/openai": "^1.8.8",
+    "@repo/bot": "workspace:*",
+    "@repo/config": "workspace:*",
+    "@repo/database": "workspace:*",
     "bullmq": "^6.7.14",
     "ioredis": "^6.1.1"
   }

@@ -1,28 +1,10 @@
-import { MCPAdapter } from "@langchain/mcp-adapters";
+import { mcp } from "@repo/config"
 import { createAgent} from "langchain"
 import { ChatOpenAI } from "@langchain/openai"
 import { getCheckpointer } from "./memory";
+import { createAlert } from "./tools";
 
-async function getAgent () {
-
-    const mcp = new MCPAdapter({
-        mcpServers: {
-            "coingecko": {
-      "command": "node",
-      "args": [
-        "node_modules/@coingecko/coingecko-mcp/index.js"
-      ],
-      "env": {
-        "COINGECKO_PRO_API_KEY": process.env.COINGECKO_PRO_API_KEY!,
-        "COINGECKO_ENVIRONMENT": "pro"
-      }
-    }
-        },
-    });
-
-    const tools = await mcp.listTools()
-
-    console.log(`Tools array : ${tools.length}`)
+function getModel() {
 
     const model = new ChatOpenAI({
 
@@ -33,7 +15,21 @@ async function getAgent () {
 
         }, 
 
-    })
+    })  
+
+    return model 
+    
+}
+
+async function getAgent () {
+
+    const tools = await mcp.listTools()
+
+    tools.push(createAlert)
+
+    console.log(`Tools array : ${tools.length}`)
+
+    const model = getModel()
 
     const agent = createAgent({
         
@@ -48,4 +44,4 @@ async function getAgent () {
 
 }
 
-export { getAgent }
+export { getAgent , getModel }

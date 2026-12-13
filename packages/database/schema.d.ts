@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ae9c4908c3b86b2e11479f9704e709bdb7e85316c23ff091d2cdc00aa1e0bbf8'>;
+  StorageHashBase<'cf1178ea032db0d12000dd818e86f73089787bf4ab4a6f6ec6effdb67a0e95ce'>;
 export type ExecutionHash =
   ExecutionHashBase<'bd57516542c21941dbcfb6f28948cf1bb9fcb7e679cbef61224e2000c35208cd'>;
 export type ProfileHash =
@@ -270,7 +270,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly Alerts: {
+        readonly status: {
+          readonly output: 'active' | 'inactive';
+          readonly input: 'active' | 'inactive';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -287,7 +298,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly Alerts: {
+      readonly status: {
+        readonly output: 'active' | 'inactive';
+        readonly input: 'active' | 'inactive';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -308,6 +328,7 @@ export namespace Models {
     conversationId: FieldOutputTypes['public']['Alerts']['conversationId'];
     createdAt: FieldOutputTypes['public']['Alerts']['createdAt'];
     id: FieldOutputTypes['public']['Alerts']['id'];
+    status: FieldOutputTypes['public']['Alerts']['status'];
     updateAt: FieldOutputTypes['public']['Alerts']['updateAt'];
     conversation: public_Conversation;
     readonly [RelationKeys]?: 'conversation';
@@ -389,6 +410,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -612,6 +639,12 @@ type ContractBase = Omit<
               foreignKeys: readonly [];
             };
           };
+          readonly valueSet: {
+            readonly AlertStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['active', 'inactive'];
+            };
+          };
         };
       };
     };
@@ -652,6 +685,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updateAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -682,6 +719,7 @@ type ContractBase = Omit<
                 readonly conversationId: { readonly column: 'conversationId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
                 readonly updateAt: { readonly column: 'updateAt' };
               };
             };
@@ -881,6 +919,21 @@ type ContractBase = Omit<
               };
             };
           };
+        };
+        readonly enum: {
+          readonly AlertStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'active' },
+              { readonly name: 'INACTIVE'; readonly value: 'inactive' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly AlertStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'active' },
+            { readonly name: 'INACTIVE'; readonly value: 'inactive' },
+          ];
         };
       };
     };

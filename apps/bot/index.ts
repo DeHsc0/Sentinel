@@ -22,5 +22,6 @@ bot.command("start" , async (ctx) => {
 
 })
 
-bot.start()
+await bot.start()
 
+export { bot }

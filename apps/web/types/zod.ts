@@ -13,7 +13,7 @@ const authSchema = z.object({
 const querySchema = z.object({
 
     userQuery : z.string(),
-    conversationId : z.string()
+    conversationId : z.string().optional()
 
 })
 

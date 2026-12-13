@@ -1,4 +1,14 @@
 // use prisma-8
+
+
+enum AlertStatus {
+
+  ACTIVE = "active"
+
+  INACTIVE  = "inactive"
+  
+}
+
 model User {
   id             String         @id @onCreate(uuid())
   username       String         @unique
@@ -34,6 +44,7 @@ model Alerts {
   id             String       @id @onCreate(uuid())
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id])
+  status         AlertStatus
   createdAt      DateTime     @default(now())
   updateAt       DateTime     @default(now()) @onUpdate(now())
 }
