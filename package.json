@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run dev --continue",
+    "start": "node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run build && node --env-file-if-exists=.env.local node_modules/turbo/bin/turbo run start --continue",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"

@@ -145,6 +145,14 @@ export async function POST( req : NextRequest ) {
                         thread_id: conversationId,
                     
                     },
+
+                    context : {
+
+                        userId,
+                        conversationId
+
+                    }
+
                 })) {
 
                     const content = token.content;

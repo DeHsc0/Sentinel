@@ -3,8 +3,21 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+ "exports": {
+  ".": {
+    "types": "./dist/index.d.ts",
+    "import": "./dist/index.js"
+  },
+  "./index": {
+    "types": "./dist/index.d.ts",
+    "import": "./dist/index.js"
+  }
+},
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "tsc --noEmit",
+    "build" : "tsc -b",
+    "dev": "node dist/index.js",
+    "start": "node dist/index.js"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -14,6 +27,7 @@
   },
   "dependencies": {
     "@langchain/mcp-adapters": "^2.0.3",
-    "redis": "^6.4.0"
+    "redis": "^6.4.0",
+    "@repo/typescript-config": "*"
   }
 }

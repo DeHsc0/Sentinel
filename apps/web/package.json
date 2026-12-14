@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@coingecko/coingecko-mcp": "^9.1.0",
+    "@langchain/core": "^1.5.4",
     "@langchain/langgraph-checkpoint-redis": "^1.1.2",
     "@langchain/mcp-adapters": "^2.0.3",
     "@langchain/openai": "^1.8.6",
@@ -27,13 +28,15 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "redis": "^6.4.0",
+    "solana-agent-kit": "^2.0.10",
     "tweetnacl": "^1.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@repo/eslint-config": "*",
     "@repo/typescript-config": "*",
-    "@repo/config" : "workspace:*",
+    "@repo/config": "workspace:*",
+    "@repo/queue": "workspace:*",
     "@repo/database": "workspace:*",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "26.4.1",

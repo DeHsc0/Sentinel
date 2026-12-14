@@ -3,6 +3,7 @@ import { createAgent} from "langchain"
 import { ChatOpenAI } from "@langchain/openai"
 import { getCheckpointer } from "./memory";
 import { createAlert } from "./tools";
+import z from "zod";
 
 function getModel() {
 
@@ -21,6 +22,13 @@ function getModel() {
     
 }
 
+const contextSchema = z.object({
+
+    userId : z.string(),
+    conversationId : z.string(),
+
+})
+
 async function getAgent () {
 
     const tools = await mcp.listTools()
@@ -36,7 +44,8 @@ async function getAgent () {
         model, 
         tools, 
         systemPrompt : "So you are an helpful agent which has access to MCP tools and just use appropriate tools to full fill user's request and you will only deal with solana and not in anything currency.", 
-        checkpointer : await getCheckpointer() 
+        checkpointer : await getCheckpointer(),
+        contextSchema
 
     })
 
@@ -44,4 +53,4 @@ async function getAgent () {
 
 }
 
-export { getAgent , getModel }
+export { getAgent , getModel , contextSchema }

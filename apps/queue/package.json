@@ -1,13 +1,25 @@
 {
-  "name": "queue",
+  "name": "@repo/queue",
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "typecheck": "bun check"
+    "dev:worker": "tsx watch worker/index.ts",
+    "start:worker": "node dist/worker/index.js",
+    "start": "node dist/worker/index.js",
+    "build": "tsc -b",
+    "dev": "tsx watch worker/index.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "tsx": "^4.23.16"
   },
   "peerDependencies": {
     "typescript": "^7"
@@ -15,6 +27,7 @@
   "dependencies": {
     "@langchain/openai": "^1.8.8",
     "@repo/bot": "workspace:*",
+    "@repo/typescript-config": "*",
     "@repo/config": "workspace:*",
     "@repo/database": "workspace:*",
     "bullmq": "^6.7.14",

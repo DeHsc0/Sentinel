@@ -1,18 +1,25 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "ui": "stream",
+  "ui": "tui",
   "globalPassThroughEnv": [
-
+    "BOT_TOKEN",
+    "COINGECKO_ENVIRONMENT",
     "COINGECKO_PRO_API_KEY",
+    "DATABASE_URL",
+    "JWT_SECRET",
+    "LANGSMITH_AGENT_ENVIRONMENT",
+    "LANGSMITH_AGENT_ID",
+    "LANGSMITH_API_KEY",
+    "LANGSMITH_ENDPOINT",
+    "LANGSMITH_TRACING",
     "OPENAI_API_KEY",
-    "DATABASE_URL"
-
+    "REDIS_URL"
   ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]
@@ -21,6 +28,12 @@
       "dependsOn": ["^check-types"]
     },
     "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "start": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     }

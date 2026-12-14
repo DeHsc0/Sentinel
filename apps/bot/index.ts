@@ -2,26 +2,48 @@ import { Bot } from "grammy";
 import { getRedis } from "@repo/config/index"
 import { db } from "@repo/database/prisma"
 
-let screaming = false;
+let botInstance: Bot | undefined;
 
-const bot = new Bot(process.env.BOT_TOKEN!);
+export function getBot (): Bot {
 
-bot.command("start" , async (ctx) => {
+    return ( botInstance ??= new Bot(process.env.BOT_TOKEN!) )
 
-    const payload = ctx.match
+}
 
-    const redis = await getRedis()
+export function registerBotCommands (): void {
 
-    const isValid = await redis.get(payload)
+    const bot = getBot()
 
-    if (!isValid) return await ctx.reply("Invalid Hash Please try Again")
+    bot.command("start" , async (ctx) => {
 
-    const res = await db.orm.public.User.where((user) => user.id.eq(isValid) ).update({ telegram : true , telegramChatId : ctx.chat.id.toString() })
-    
-    await ctx.reply("Successfully Connected Telegram")
+        const payload = ctx.match
 
-})
+        const redis = await getRedis()
 
-await bot.start()
+        const isValid = await redis.get(payload)
 
-export { bot }
+        if (!isValid) return await ctx.reply("Invalid Hash Please try Again")
+
+        await db.orm.public.User.where((user) => user.id.eq(isValid) ).update({ telegram : true , telegramChatId : ctx.chat.id.toString() })
+
+        await ctx.reply("Successfully Connected Telegram")
+
+    })
+
+}
+
+export async function startBot (): Promise<void> {
+
+    if (!process.env.BOT_TOKEN) {
+
+        console.warn("[bot] BOT_TOKEN is not set. Telegram bot will not start.")
+
+        return
+
+    }
+
+    registerBotCommands()
+
+    await getBot().start()
+
+}

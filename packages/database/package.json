@@ -1,14 +1,23 @@
 {
   "name": "@repo/database",
+  "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -b && node -e \"require('fs').copyFileSync('schema.json', 'dist/schema.json')\""
+  },
+    "exports": {
+    "./prisma": {
+      "types": "./prisma.ts",
+      "import": "./dist/prisma.js"
+    }
   },
   "devDependencies": {
     "@types/bun": "latest",
     "dotenv": "^18.0.10"
   },
   "peerDependencies": {
+    "@repo/typescript-config" : "*",
     "typescript": "^7",
     "@prisma/cli-engine": "^0.10.0",
     "@prisma/client": "^6.19.3",

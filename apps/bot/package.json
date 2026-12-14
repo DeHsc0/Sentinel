@@ -3,8 +3,17 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "typecheck": "bun check"
+    "start": "node dist/main.js",
+    "build": "tsc -b",
+    "dev": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -15,6 +24,7 @@
   "dependencies": {
     "grammy": "^1.48.0",
     "@repo/config" : "workspace:*",
+    "@repo/typescript-config": "*",
     "@repo/database" : "workspace:*"
   }
 }

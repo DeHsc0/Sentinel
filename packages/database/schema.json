@@ -59,6 +59,13 @@
                   }
                 }
               },
+              "description": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -79,6 +86,13 @@
                   "plane": "domain"
                 }
               },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updateAt": {
                 "nullable": false,
                 "type": {
@@ -88,22 +102,29 @@
                     "precision": 3
                   }
                 }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
-              "conversation": {
+              "user": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "conversationId"
+                    "userId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Conversation",
+                  "model": "User",
                   "namespace": "public"
                 }
               }
@@ -116,14 +137,23 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "description": {
+                  "column": "description"
+                },
                 "id": {
                   "column": "id"
                 },
                 "status": {
                   "column": "status"
                 },
+                "title": {
+                  "column": "title"
+                },
                 "updateAt": {
                   "column": "updateAt"
+                },
+                "userId": {
+                  "column": "userId"
                 }
               },
               "namespaceId": "public",
@@ -269,21 +299,6 @@
               }
             },
             "relations": {
-              "alerts": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "conversationId"
-                  ]
-                },
-                "to": {
-                  "model": "Alerts",
-                  "namespace": "public"
-                }
-              },
               "chats": {
                 "cardinality": "1:N",
                 "on": {
@@ -387,6 +402,21 @@
               }
             },
             "relations": {
+              "alerts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Alerts",
+                  "namespace": "public"
+                }
+              },
               "conversations": {
                 "cardinality": "1:N",
                 "on": {
@@ -463,6 +493,11 @@
                     "precision": 3
                   }
                 },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -479,6 +514,11 @@
                     "plane": "storage"
                   }
                 },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "updateAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -490,16 +530,21 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Alerts_conversationId_idx_669215a6"
+                    "name": "Alerts_userId_idx_a489d58a"
                   },
                   "source": {
                     "columns": [
-                      "conversationId"
+                      "userId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Alerts"
@@ -509,17 +554,17 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Conversation"
+                    "tableName": "User"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "conversationId"
+                    "userId"
                   ],
-                  "name": "Alerts_conversationId_idx_669215a6",
-                  "prefix": "Alerts_conversationId_idx",
+                  "name": "Alerts_userId_idx_a489d58a",
+                  "prefix": "Alerts_userId_idx",
                   "unique": false
                 }
               ],
@@ -774,7 +819,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cf1178ea032db0d12000dd818e86f73089787bf4ab4a6f6ec6effdb67a0e95ce"
+    "storageHash": "f42dfd7bc17bc7184c137865c15bbb7c5ac4fc3b760e17c1f678adb8c1a7a78d"
   },
   "execution": {
     "executionHash": "bd57516542c21941dbcfb6f28948cf1bb9fcb7e679cbef61224e2000c35208cd",

@@ -1,5 +1,5 @@
 import { MCPAdapter } from "@langchain/mcp-adapters";
-import { createClient } from "redis"
+import { createClient , type RedisClientType } from "redis"
 
 const mcp = new MCPAdapter({
     mcpServers: {
@@ -16,7 +16,7 @@ const mcp = new MCPAdapter({
     },
 });
 
-async function getRedis () {
+async function getRedis (): Promise<RedisClientType> {
 
     const redis = await createClient({ url : process.env.REDIS_URL}).connect()
 
