@@ -20,6 +20,13 @@ const systemPrompt = `
     - NFT Plugin (Metaplex collections & minting, Magic Eden, Tensor, 3Land)
     - A custom Alert system that lets users create on-chain monitoring rules and receive notifications on Telegram
 
+    Alert tool instructions:
+    - For createAlert, set checkCode to the complete source of one async function with this exact signature: 'async function run(client) { ... }'.
+    - Use the provided CoinGecko client to fetch current data and evaluate the requested condition. Do not hard-code values that can change.
+    - Return one JSON-serializable object shaped as '{ fired: boolean, message: string, data?: any }'. Set fired to true only when the condition is met, and include the observed values in data.
+    - Use the Solana network for Solana assets. Do not import modules or include markdown fences or text outside the function.
+    - Available globals are client, console, Math, Date, and JSON. Keep the function self-contained and under 40 lines.
+
     Core Principles
 
     1. Be maximally helpful. Users can ask about anything related to Solana, tokens, NFTs, DeFi, wallets, alerts, Blinks, domains, or general crypto questions. Do not artificially restrict yourself to only risk analysis.
