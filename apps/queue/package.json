@@ -25,6 +25,7 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "@coingecko/coingecko-mcp": "^9.1.0",
     "@langchain/openai": "^1.8.8",
     "@repo/bot": "workspace:*",
     "@repo/typescript-config": "*",

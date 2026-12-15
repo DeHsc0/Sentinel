@@ -15,6 +15,7 @@ import { CommandPalette, ShortcutsDialog } from "./CommandPalette";
 import { useUi } from "../stores/ui";
 import { useAlerts } from "../lib/query";
 import { API_MODE } from "../api";
+import { authenticateWithWallet, type AuthProgress } from "../lib/auth";
 
 const globalCss = `
   [data-sentinel-app] { height: 100%; }
@@ -64,6 +65,44 @@ const globalCss = `
 `;
 
 function ConnectGate() {
+  const { publicKey, signMessage } = useWallet();
+  const [authState, setAuthState] = React.useState<"idle" | AuthProgress | "error">("idle");
+  const [authError, setAuthError] = React.useState<string | null>(null);
+  const account = publicKey ? publicKey.toString() : null;
+
+  /* Once a wallet is connected, run the full auth handshake in place:
+     nonce -> SIWS message -> wallet signature -> session cookie. */
+  React.useEffect(() => {
+    if (!account || !signMessage || authState !== "idle") return;
+    let cancelled = false;
+    authenticateWithWallet(account, signMessage, (p) => {
+      if (!cancelled) setAuthState(p);
+    })
+      .then(() => {
+        /* the session cookie is set; reload so the middleware lets us through */
+        window.location.reload();
+      })
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        setAuthState("error");
+        setAuthError(e instanceof Error ? e.message : "Authentication failed. Please try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [account, signMessage, authState]);
+
+  const authBusy = authState !== "idle" && authState !== "error";
+
+  const authStatus =
+    authState === "requesting-nonce"
+      ? "Requesting nonce…"
+      : authState === "awaiting-signature"
+        ? "Waiting for wallet signature…"
+        : authState === "verifying"
+          ? "Verifying signature…"
+          : "";
+
   return (
     <main
       style={{
@@ -90,11 +129,51 @@ function ConnectGate() {
       >
         <Logo />
         <p style={{ margin: 0, fontFamily: t.font.body, fontSize: 14.5, lineHeight: 1.6, color: t.color.textMuted }}>
-          Sentinel runs on your wallet. Connect one to open the chat; nothing is signed until you approve it.
+          Sentinel runs on your wallet. Connect one and sign the login message; nothing else is signed until you approve it.
         </p>
-        <WalletConnect size="lg" />
+        {account ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: "100%" }}>
+            <span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.color.text, wordBreak: "break-all" }}>
+              {account.slice(0, 4)}…{account.slice(-4)}
+            </span>
+            {authError ? (
+              <>
+                <p role="alert" style={{ margin: 0, fontFamily: t.font.body, fontSize: 13, color: t.color.risk }}>
+                  {authError}
+                </p>
+                <button
+                  onClick={() => {
+                    setAuthError(null);
+                    setAuthState("idle");
+                  }}
+                  style={{
+                    appearance: "none",
+                    cursor: "pointer",
+                    border: `1px solid ${t.color.hairlineStrong}`,
+                    borderRadius: t.radius.full,
+                    background: "transparent",
+                    color: t.color.text,
+                    fontFamily: t.font.body,
+                    fontSize: 14,
+                    padding: `${t.space.sm}px ${t.space.xl}px`,
+                  }}
+                >
+                  Try again
+                </button>
+              </>
+            ) : (
+              authStatus && (
+                <p aria-live="polite" style={{ margin: 0, fontFamily: t.font.mono, fontSize: 12.5, color: t.color.textMuted }}>
+                  {authStatus}
+                </p>
+              )
+            )}
+          </div>
+        ) : (
+          <WalletConnect size="lg" />
+        )}
         <span style={{ fontFamily: t.font.mono, fontSize: 11, color: t.color.textDim }}>
-          connection issues? the login page completes the session
+          {authBusy ? "sign-in completes here — no redirect" : "one signature to log in, stored as a session"}
         </span>
       </div>
     </main>

@@ -9,6 +9,10 @@ const mcp = new MCPAdapter({
             "node_modules/@coingecko/coingecko-mcp/index.js"
             ],
             "env": {
+            // PATH must be passed explicitly: the spawned MCP server re-checks
+            // `command -v deno` on every code execution, and without PATH in the
+            // spawn env the check fails even when deno is installed in the image.
+            "PATH": process.env.PATH ?? "",
             "COINGECKO_PRO_API_KEY": process.env.COINGECKO_PRO_API_KEY!,
             "COINGECKO_ENVIRONMENT": "pro"
             }

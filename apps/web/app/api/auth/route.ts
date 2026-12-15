@@ -23,13 +23,33 @@ export async function POST(req: NextRequest) {
 
         const redis = await getRedis()
 
-        const nonce = await redis.hGetAll(validData.data.nonce)
+        /* hGetAll returns {} (truthy) for a missing key, so check the contents:
+           an expired, reused, or never-issued nonce must fail here. */
+        const nonceRecord = await redis.hGetAll(validData.data.nonce)
 
-        if (!nonce) return NextResponse.json({
+        if (!nonceRecord || Object.keys(nonceRecord).length === 0) return NextResponse.json({
 
-            message : "Please try again"
+            message : "Invalid or expired nonce. Please try again.",
+            success : false
 
-        })
+        }, { status : 401 })
+
+        /* The challenge is bound to the address that requested it. */
+        if (nonceRecord.address !== validData.data.address) return NextResponse.json({
+
+            message : "Nonce was issued for a different wallet.",
+            success : false
+
+        }, { status : 401 })
+
+        /* The signed message must embed the nonce, so the signature only
+           counts as proof of ownership for THIS challenge, not any text. */
+        if (!validData.data.message.includes(validData.data.nonce)) return NextResponse.json({
+
+            message : "Signed message does not contain the login challenge.",
+            success : false
+
+        }, { status : 401 })
 
         const isValid = nacl.sign.detached.verify(
 
@@ -47,14 +67,18 @@ export async function POST(req: NextRequest) {
         })
 
         await redis.del(validData.data.nonce)
-    
-        const user = await db.orm.public.User.create({
-    
+
+        /* Reuse the account for this wallet; a fresh row per login would
+           orphan the user's conversations and alerts. */
+        const existingUser = await db.orm.public.User.where((user) => user.walletAddress.eq(validData.data.address)).first()
+
+        const user = existingUser ?? await db.orm.public.User.create({
+
             walletAddress : validData.data.address,
             username : validData.data.username
-    
+
         })
-    
+
         const token = jwt.sign({ id : user.id } , process.env.JWT_SECRET! )
 
         const response = NextResponse.json({ authenticated : true })

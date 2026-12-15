@@ -7,6 +7,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import bs58 from "bs58";
 import { Transaction, VersionedTransaction } from "@solana/web3.js";
 import { Menu, PanelLeft, Send } from "lucide-react";
+import { toast } from "sonner";
 import { t, app } from "../../landing/tokens";
 import { api } from "../api";
 import { useMessages, useTelegram, useConversations } from "../lib/query";
@@ -18,6 +19,7 @@ import { Message, StreamErrorNote } from "./Message";
 import { StartScreen } from "./StartScreen";
 import { TelegramDialog } from "./TelegramDialog";
 import type { ActionConfirmationData, Conversation } from "../api/types";
+import { authenticateWithWallet } from "../lib/auth";
 
 /* Chat column for one conversation. Owns: streaming lifecycle, the sign loop,
    unsent drafts, and the empty-state start screen. */
@@ -33,7 +35,7 @@ export function ChatColumn({
 }) {
   const router = useRouter();
   const qc = useQueryClient();
-  const { publicKey, signTransaction } = useWallet();
+  const { publicKey, signMessage, signTransaction } = useWallet();
   const { data: telegram } = useTelegram();
 
   const drafts = useUi((s) => s.drafts);
@@ -404,9 +406,29 @@ export function ChatColumn({
                     Retry
                   </button>
                   {(error as Error)?.message?.includes("401") && (
-                    <a href="/login" style={{ fontFamily: t.font.mono, fontSize: 12.5, color: t.color.accent }}>
-                      Go to login
-                    </a>
+                    <button
+                      onClick={() => {
+                        if (!publicKey || !signMessage) return;
+                        void authenticateWithWallet(publicKey.toString(), signMessage)
+                          .then(() => window.location.reload())
+                          .catch((e: unknown) =>
+                            toast.error(e instanceof Error ? e.message : "Sign-in failed."),
+                          );
+                      }}
+                      style={{
+                        appearance: "none",
+                        background: "transparent",
+                        border: `1px solid ${t.color.accent}`,
+                        borderRadius: t.radius.md,
+                        color: t.color.accent,
+                        fontFamily: t.font.mono,
+                        fontSize: 12.5,
+                        padding: "7px 14px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Sign in with wallet
+                    </button>
                   )}
                 </div>
               </div>

@@ -52,19 +52,38 @@ const monitorWorker = new Worker<monitorJobData>("onchain-monitor" , async job =
 
     const tools = await mcp.listTools()
 
-    const execTool = tools.find(
+    const execTool = tools.find(    
         (tool) => tool.name === "coingecko_execute"
     );
 
     if (!execTool) return
     
-    const output : { fired : boolean , message : string , data : any } = await execTool.invoke({ code : data.checkCode ,  intent : "Async"})
+    const rawOutput : string = await execTool.invoke({ code : data.checkCode ,  intent : "Async"})
+
+    console.log("\n\n\n\n Before Output Variable :" , rawOutput , "\n\n\n\n" )
+
+    const output :  { fired : boolean , message : string , data : any } = JSON.parse(rawOutput)
+
+    console.log("\n\n\n\nAfter Output Variable :" , output , "\n\n\n\n")
 
     if ( output.fired ) {
-        
-        await notificationQueue.add( `notify-user:${data.alertId}` , { data : output.data , message :  output.message , telegramChatId : data.telegramChatId , title : data.title , description : data.description , alertId : data.alertId} , { jobId : `notify-user:${data.alertId}` })
-        
-        await monitorQueue.removeJobScheduler(`monitor:${data.alertId}`)
+
+        /* BullMQ rejects custom job ids containing ":" ("Custom Id cannot
+           contain :"), which silently killed every notification enqueue.
+           Use dashes, log failures, and clean up finished jobs. */
+        try {
+
+            await notificationQueue.add( `notify-user-${data.alertId}` , { data : output.data , message :  output.message , telegramChatId : data.telegramChatId , title : data.title , description : data.description , alertId : data.alertId} , { jobId : `notify-user-${data.alertId}` , removeOnComplete : true , removeOnFail : true })
+
+            await monitorQueue.removeJobScheduler(`monitor:${data.alertId}`)
+
+        } catch (e) {
+
+            console.error("\n Unable to enqueue notification job :" , e , "\n")
+
+            throw e
+
+        }
 
     }
 
