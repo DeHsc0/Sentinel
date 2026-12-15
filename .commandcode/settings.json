@@ -13,7 +13,9 @@
       "Shell(type:*)",
       "Shell(where:*)",
       "Shell(cd D:\\DEV\\sentinel\\apps\\web && ls node_modules/@solana 2>/dev/null; echo \"---\"; ls node_modules | grep -i solana)",
-      "Shell(cd D:\\DEV\\sentinel\\apps\\web && ls node_modules/@solana/wallet-adapter-wallets/lib 2>/dev/null; find node_modules/@solana/wallet-adapter-wallets -maxdepth 2 -name \"*.d.ts\" | head)"
+      "Shell(cd D:\\DEV\\sentinel\\apps\\web && ls node_modules/@solana/wallet-adapter-wallets/lib 2>/dev/null; find node_modules/@solana/wallet-adapter-wallets -maxdepth 2 -name \"*.d.ts\" | head)",
+      "mcp__browse__execute",
+      "mcp__browse__status"
     ],
     "deny": [],
     "defaultMode": "default"

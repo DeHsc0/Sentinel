@@ -29,7 +29,7 @@ export async function GET( request: NextRequest ) {
 
         console.log("\n Conversation :" , conversations )
     
-        return NextResponse.json(conversations)
+        return NextResponse.json({ conversations , telegram: user.telegram })
     } catch (e) {
 
         console.error("Unable to retrieve conversations", e);

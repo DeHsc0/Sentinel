@@ -159,7 +159,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (status !== "done") return;
     const t = setTimeout(() => {
-      window.location.href = "/";
+      window.location.href = "/app";
     }, 800);
     return () => clearTimeout(t);
   }, [status]);

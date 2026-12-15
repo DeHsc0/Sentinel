@@ -15,3 +15,10 @@ export const notificationQueue = new Queue("notifications", { connection  ,   de
   
   },});
 
+export const storeChatQueue = new Queue("store-chat", { connection  ,   defaultJobOptions: {
+    
+  attempts: 3,
+    backoff: { type: 'exponential', delay: 3000 },
+  
+  },});
+

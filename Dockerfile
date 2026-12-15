@@ -9,4 +9,4 @@ RUN npm i -g bun && bun install
 
 ENV COINGECKO_ENVIRONMENT=pro
 EXPOSE 3000
-CMD ["bun", "run", "dev"]
+CMD ["bun", "run", "start"]

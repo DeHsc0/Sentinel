@@ -16,11 +16,31 @@ const mcp = new MCPAdapter({
     },
 });
 
+/* One shared client per process. getRedis() is called on every request and on
+   every sign-bridge poll — creating a new connection per call leaks clients
+   until the Redis server hits maxclients ("ERR max number of clients reached"). */
+let redisClient: RedisClientType | null = null;
+let redisConnectPromise: Promise<RedisClientType> | null = null;
+
 async function getRedis (): Promise<RedisClientType> {
 
-    const redis = await createClient({ url : process.env.REDIS_URL}).connect()
+    if (redisClient) return redisClient;
 
-    return redis
+    if (!redisConnectPromise) {
+        const client = createClient({ url: process.env.REDIS_URL });
+        client.on("error", (err) => {
+            console.error("Redis client error", err);
+        });
+        redisConnectPromise = client.connect().then(() => {
+            redisClient = client as RedisClientType;
+            return redisClient;
+        }).catch((err) => {
+            redisConnectPromise = null; // allow the next caller to retry connecting
+            throw err;
+        });
+    }
+
+    return redisConnectPromise;
 
 }
 

@@ -18,6 +18,12 @@ export function registerBotCommands (): void {
 
         const payload = ctx.match
 
+        if (!payload){
+
+            await ctx.reply("Invalid Input")
+
+        }
+
         const redis = await getRedis()
 
         const isValid = await redis.get(payload)

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUser } from "../../../../lib/auth";
 import crypto from "crypto"
 import { getRedis } from "@repo/config/index";
+import { db } from "@repo/database/prisma";
 
 export async function GET ( req : NextRequest ) {
     
@@ -13,7 +14,7 @@ export async function GET ( req : NextRequest ) {
 
     const redis = await getRedis()
 
-    const token = crypto.randomBytes(32).toString("base64url");
+    const token = crypto.randomBytes(12).toString("base64url");
 
     const hash = crypto.createHash("sha256").update(token).digest("hex")
 

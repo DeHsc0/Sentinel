@@ -7,8 +7,12 @@ export async function proxy(req: NextRequest) {
 
   if (pathname === "/login") {
     if (userId) {
-      return NextResponse.redirect(new URL("/", req.url));
+      return NextResponse.redirect(new URL("/app", req.url));
     }
+    return NextResponse.next();
+  }
+
+  if (pathname === "/") {
     return NextResponse.next();
   }
 

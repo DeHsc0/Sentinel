@@ -26,6 +26,14 @@ interface notificationJobData {
 
 }
 
+interface storeChatData {
+
+    conversationId : string
+    userQuery : string
+    agentResponse : string
+
+}
+
 
 const model = new ChatOpenAI({
 
@@ -59,6 +67,21 @@ const monitorWorker = new Worker<monitorJobData>("onchain-monitor" , async job =
         await monitorQueue.removeJobScheduler(`monitor:${data.alertId}`)
 
     }
+
+} , { connection })
+
+const storeChatWorker = new Worker<storeChatData>("store-chat" , async job => {
+
+    const data = job.data
+
+    const chat = await db.orm.public.Chats.create({
+
+        conversationId : data.conversationId,
+        agentResponse : data.agentResponse,
+        userQuery : data.userQuery
+
+    })
+    
 
 } , { connection })
 

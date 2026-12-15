@@ -23,4 +23,12 @@ const nonceSchema = z.object({
 
 })
 
-export { authSchema  , querySchema , nonceSchema}
+const signSubmitSchema = z.object({
+
+    conversationId : z.string(),
+    signedTransaction : z.string().optional(),
+    declined : z.boolean().optional()
+
+})
+
+export { authSchema  , querySchema , nonceSchema , signSubmitSchema}
