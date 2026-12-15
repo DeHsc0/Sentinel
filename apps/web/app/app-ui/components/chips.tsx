@@ -7,7 +7,6 @@ import { t } from "../../landing/tokens";
 import type { SourceLabel } from "../api/types";
 import { classifyEntity, explorerUrl, truncateKey } from "../lib/addresses";
 
-/* Source badges + entity chips. Tooltips answer "where did this number come from?" */
 
 export function SourceBadge({
   source,

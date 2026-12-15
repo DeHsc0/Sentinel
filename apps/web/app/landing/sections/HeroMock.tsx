@@ -7,7 +7,6 @@ import { BellPlus, CircleCheck, TriangleAlert } from "lucide-react";
 import { t } from "../tokens";
 import { SourceTag, StatusPill } from "../primitives";
 
-/* Fictional token, clearly illustrative data */
 const holders = [
   { rank: "1", pct: 17.2 },
   { rank: "2", pct: 11.4 },
@@ -141,7 +140,7 @@ export default function HeroMock() {
         boxShadow: "0 24px 64px rgba(0,0,0,0.45)",
       }}
     >
-      {/* panel header */}
+
       <div
         style={{
           display: "flex",
@@ -180,7 +179,7 @@ export default function HeroMock() {
       </div>
 
       <div style={{ padding: `${t.space.lg}px`, display: "flex", flexDirection: "column", gap: t.space.md }}>
-        {/* user message */}
+
         <Step on={vis(1)}>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <div
@@ -200,7 +199,7 @@ export default function HeroMock() {
           </div>
         </Step>
 
-        {/* intent lines — mirrors the SSE intent events the API streams */}
+
         <Step on={vis(2) && !vis(5)}>
           <div
             style={{
@@ -232,7 +231,7 @@ export default function HeroMock() {
           </div>
         </Step>
 
-        {/* agent readout */}
+
         <Step on={vis(3)}>
           <div
             style={{
@@ -245,7 +244,7 @@ export default function HeroMock() {
               gap: t.space.md,
             }}
           >
-            {/* identity */}
+
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: t.space.md, flexWrap: "wrap" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: t.space.sm }}>
                 <span style={{ fontFamily: t.font.display, fontSize: 16, fontWeight: 640, letterSpacing: "-0.02em", color: t.color.text }}>
@@ -260,7 +259,7 @@ export default function HeroMock() {
               </span>
             </div>
 
-            {/* market rows */}
+
             <Step on={vis(4)}>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <Row label="Price" value="$0.00421 (−6.2% / 24h)" source="coingecko" />
@@ -270,7 +269,7 @@ export default function HeroMock() {
               </div>
             </Step>
 
-            {/* on-chain checks */}
+
             <Step on={vis(5)}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: t.space.sm, alignItems: "center" }}>
                 <StatusPill level="pass" label="Mint authority revoked" />
@@ -319,7 +318,7 @@ export default function HeroMock() {
               </Step>
             </Step>
 
-            {/* verdict */}
+
             <Step on={vis(7)}>
               <p
                 style={{
@@ -340,7 +339,7 @@ export default function HeroMock() {
           </div>
         </Step>
 
-        {/* follow-up chip */}
+
         <Step on={vis(8)} block={false}>
           <button
             style={{

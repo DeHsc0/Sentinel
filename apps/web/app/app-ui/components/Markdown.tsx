@@ -7,8 +7,6 @@ import { Highlight, themes } from "prism-react-renderer";
 import { Check, Copy } from "lucide-react";
 import { t } from "../../landing/tokens";
 
-/* Rich agent output: GFM tables scroll horizontally on narrow columns,
-   code blocks render with prism and a copy button. */
 
 function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = React.useState(false);

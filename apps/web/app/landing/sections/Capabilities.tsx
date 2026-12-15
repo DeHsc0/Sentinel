@@ -105,7 +105,7 @@ export function Capabilities() {
       </div>
 
       <div className="sentinel-bento" style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: t.space.md }}>
-        {/* Token research — spans wide, carries the source-label principle */}
+
         <Tile span={5}>
           <TileTitle>Token research</TileTitle>
           <TileCopy>
@@ -143,7 +143,7 @@ export function Capabilities() {
           </div>
         </Tile>
 
-        {/* Wallet scanning */}
+
         <Tile span={4}>
           <TileTitle>Wallet scanning</TileTitle>
           <TileCopy>
@@ -173,7 +173,7 @@ export function Capabilities() {
           </div>
         </Tile>
 
-        {/* Alerts */}
+
         <Tile span={3}>
           <TileTitle>Alerts</TileTitle>
           <TileCopy>On-chain rules you define. Triggered events land as a Telegram message.</TileCopy>
@@ -199,7 +199,7 @@ export function Capabilities() {
           </div>
         </Tile>
 
-        {/* Swaps */}
+
         <Tile span={5}>
           <TileTitle>Swaps &amp; limit orders</TileTitle>
           <TileCopy>
@@ -232,7 +232,7 @@ export function Capabilities() {
           </div>
         </Tile>
 
-        {/* NFTs */}
+
         <Tile span={3}>
           <TileTitle>NFTs</TileTitle>
           <TileCopy>
@@ -250,7 +250,7 @@ export function Capabilities() {
           </div>
         </Tile>
 
-        {/* Blinks */}
+
         <Tile span={4}>
           <TileTitle>Blinks</TileTitle>
           <TileCopy>Execute Solana Actions from chat, after you read what they do.</TileCopy>
@@ -273,7 +273,7 @@ export function Capabilities() {
           </div>
         </Tile>
 
-        {/* Domains — full-width strip */}
+
         <Tile span={12} height="auto">
           <div style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: t.space.lg, alignItems: "center", minHeight: 0 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: t.space.sm }}>

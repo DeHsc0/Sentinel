@@ -30,7 +30,7 @@ export function Hero() {
         borderBottom: `1px solid ${t.color.hairline}`,
       }}
     >
-      {/* faint terminal grid, masked to the top of the viewport */}
+
       <div
         aria-hidden="true"
         style={{

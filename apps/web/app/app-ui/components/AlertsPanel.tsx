@@ -8,8 +8,6 @@ import { TelegramDialog } from "./TelegramDialog";
 import { relTime } from "../lib/format";
 import type { Alert } from "../api/types";
 
-/* The backend only supports listing alerts ({title, description, status, createdAt}).
-   Alerts are created by the agent in chat; the UI reads and displays, nothing else. */
 
 function AlertCard({ alert }: { alert: Alert }) {
   const active = alert.status === "active";

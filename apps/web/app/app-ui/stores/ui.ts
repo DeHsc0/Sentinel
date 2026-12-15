@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import type { ChatMessage, StreamEvent, ToolCallPart } from "../api/types";
 
-/* UI-only state. No persistence, no DB access — presentation state for the shell. */
 
 type LiveStream = {
   status: "idle" | "streaming" | "error";
@@ -65,8 +64,6 @@ export const useUi = create<UiState>((set) => ({
     })),
   applyEvent: (conversationId, event) =>
     set((s) => {
-      /* meta/error and the bare conversation row are consumed by the caller
-         (cache writes, key migration), never by the message store. */
       if (!("type" in event) || event.type === "meta" || event.type === "error") return s;
       const stream = s.live[conversationId] ?? { status: "streaming" as const, text: "" };
       const msgs = [...(s.liveMessages[conversationId] ?? [])];
@@ -75,7 +72,6 @@ export const useUi = create<UiState>((set) => ({
       if (!agent) return s;
 
       if (event.type === "intent") {
-        /* One tool activity entry per named tool; the SSE emits one intent per tool turn. */
         const parts = [...agent.parts];
         const existingIdx = parts.findIndex((p) => p.type === "tool" && p.tool === event.name);
         const tool: ToolCallPart = {
@@ -94,7 +90,6 @@ export const useUi = create<UiState>((set) => ({
         };
       }
 
-      /* token */
       const parts = [...agent.parts];
       const lastText = parts[parts.length - 1];
       if (lastText?.type === "markdown") {

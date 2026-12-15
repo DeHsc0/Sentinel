@@ -8,8 +8,6 @@ import { t } from "../../landing/tokens";
 import type { ChatMessage } from "../api/types";
 import { Message } from "./Message";
 
-/* Virtualized message list. followOutput keeps the user pinned to the latest
-   token until they scroll up; then a "Jump to latest" pill appears. */
 
 export type SignRequest = {
   onConfirm: () => void;

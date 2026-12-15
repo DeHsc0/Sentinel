@@ -9,20 +9,14 @@ const mcp = new MCPAdapter({
             "node_modules/@coingecko/coingecko-mcp/index.js"
             ],
             "env": {
-            // PATH must be passed explicitly: the spawned MCP server re-checks
-            // `command -v deno` on every code execution, and without PATH in the
-            // spawn env the check fails even when deno is installed in the image.
             "PATH": process.env.PATH ?? "",
             "COINGECKO_PRO_API_KEY": process.env.COINGECKO_PRO_API_KEY!,
-            "COINGECKO_ENVIRONMENT": "pro"
+            "COINGECKO_ENVIRONMENT": process.env.COINGECKO_ENVIRONMENT ?? "pro"
             }
         }
     },
 });
 
-/* One shared client per process. getRedis() is called on every request and on
-   every sign-bridge poll — creating a new connection per call leaks clients
-   until the Redis server hits maxclients ("ERR max number of clients reached"). */
 let redisClient: RedisClientType | null = null;
 let redisConnectPromise: Promise<RedisClientType> | null = null;
 
@@ -39,7 +33,7 @@ async function getRedis (): Promise<RedisClientType> {
             redisClient = client as RedisClientType;
             return redisClient;
         }).catch((err) => {
-            redisConnectPromise = null; // allow the next caller to retry connecting
+            redisConnectPromise = null;
             throw err;
         });
     }

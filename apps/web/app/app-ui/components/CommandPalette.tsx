@@ -138,7 +138,6 @@ function PaletteItem({
   );
 }
 
-/* ------------------------------- Shortcuts dialog -------------------------- */
 
 const shortcutRows: [string, string][] = [
   ["⌘K / Ctrl+K", "New conversation"],

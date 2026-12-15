@@ -1,4 +1,3 @@
-/* Solana entity detection + explorer links. Explorer is one constant so it stays configurable. */
 
 export const EXPLORER_BASE = "https://solscan.io";
 
@@ -11,7 +10,6 @@ export function classifyEntity(value: string): EntityKind | null {
   if (/^[a-zA-Z0-9-]{1,32}\.sol$/i.test(v)) return "domain";
   if (/^[1-9A-HJ-NP-Za-km-z]{87,88}$/.test(v)) return "signature";
   if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)) {
-    // mint vs wallet is not locally decidable; the UI presents both neutrally
     return v === "So11111111111111111111111111111111111111112" ? "mint" : "wallet";
   }
   return null;

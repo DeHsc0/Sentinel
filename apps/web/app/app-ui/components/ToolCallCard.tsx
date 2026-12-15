@@ -104,7 +104,6 @@ function ToolRow({ part, reduce }: { part: ToolCallPart; reduce: boolean }) {
   );
 }
 
-/* Renders one tool call, or a grouped accordion when a turn used several. */
 export function ToolCallGroup({ parts }: { parts: ToolCallPart[] }) {
   const reduce = useReducedMotion() ?? false;
   const [open, setOpen] = React.useState(false);

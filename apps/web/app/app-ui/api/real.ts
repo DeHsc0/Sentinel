@@ -1,10 +1,5 @@
 import type { Alert, ChatMessage, Conversation, MessagePart, SentinelApi, StreamEvent, TelegramStatus, AppStatus } from "./types";
 
-/* Real adapter. Wired to the endpoints that exist today:
-   GET /api/conversation, GET /api/chat/[id], POST /api/query (SSE),
-   GET /api/sign/pending, POST /api/sign/submit, GET /api/telegram/link.
-   Alerts CRUD has no backend yet -> listAlerts maps GET /api/alert defensively,
-   mutations throw and the UI falls back to the mock adapter (see index.ts). */
 
 async function json<T>(resOrUrl: Response | string, init?: RequestInit): Promise<T> {
   const res = typeof resOrUrl === "string" ? await fetch(resOrUrl, { cache: "no-store", ...init }) : resOrUrl;
@@ -14,14 +9,12 @@ async function json<T>(resOrUrl: Response | string, init?: RequestInit): Promise
       const body = (await res.json()) as { message?: string };
       if (body?.message) message = body.message;
     } catch {
-      /* keep fallback */
     }
     throw new Error(message);
   }
   return (await res.json()) as T;
 }
 
-/* The backend persists plain strings; the UI lifts them into message parts. */
 function chatRowToMessages(row: { id: string; userQuery: string; agentResponse: string; createdAt: string }): ChatMessage[] {
   return [
     { id: `${row.id}-user`, role: "user", parts: [{ type: "text", text: row.userQuery }], createdAt: row.createdAt },
@@ -36,7 +29,6 @@ function chatRowToMessages(row: { id: string; userQuery: string; agentResponse: 
 
 export const realApi: SentinelApi = {
   async listConversations() {
-    /* Backend returns { conversations, telegram } (older builds returned a bare array). */
     const data = await json<unknown>("/api/conversation", { cache: "no-store" });
     const rows = Array.isArray(data)
       ? (data as { id: string; title: string; createdAt: string }[])
@@ -134,7 +126,6 @@ export const realApi: SentinelApi = {
   },
 
   async listAlerts() {
-    /* Backend shape: { id, title, description, status, createdAt }. */
     const rows = await json<Record<string, unknown>[]>("/api/alert");
     return rows.map((row, i) => ({
       id: String(row.id ?? `alert-${i}`),
@@ -146,7 +137,6 @@ export const realApi: SentinelApi = {
   },
 
   async telegramStatus() {
-    /* GET /api/telegram/status -> { data: { connected, success } } */
     const res = await json<{ data?: { connected?: boolean } }>("/api/telegram/status", { cache: "no-store" });
     return { connected: Boolean(res.data?.connected) };
   },

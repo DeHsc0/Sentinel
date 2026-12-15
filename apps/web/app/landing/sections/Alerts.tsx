@@ -121,7 +121,7 @@ export function Alerts() {
           </div>
         </div>
 
-        {/* rule-builder mock */}
+
         <div
           style={{
             display: "flex",
@@ -277,7 +277,7 @@ export function Alerts() {
             Trigger test alert
           </Btn>
 
-          {/* telegram notification */}
+
           <div
             style={{
               display: "flex",

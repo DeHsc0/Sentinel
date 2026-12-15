@@ -16,7 +16,7 @@ const SIGN_REQUEST_PREFIX = "sigreq:";
 
 function getRpcUrl() : string {
 
-    return process.env.NEXT_PUBLIC_RPC_URL ?? clusterApiUrl("devnet");
+    return process.env.NEXT_PUBLIC_RPC_URL ?? clusterApiUrl("mainnet-beta");
 
 }
 

@@ -70,8 +70,6 @@ function ConnectGate() {
   const [authError, setAuthError] = React.useState<string | null>(null);
   const account = publicKey ? publicKey.toString() : null;
 
-  /* Once a wallet is connected, run the full auth handshake in place:
-     nonce -> SIWS message -> wallet signature -> session cookie. */
   React.useEffect(() => {
     if (!account || !signMessage || authState !== "idle") return;
     let cancelled = false;
@@ -79,7 +77,6 @@ function ConnectGate() {
       if (!cancelled) setAuthState(p);
     })
       .then(() => {
-        /* the session cookie is set; reload so the middleware lets us through */
         window.location.reload();
       })
       .catch((e: unknown) => {
@@ -205,7 +202,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const shortcutsOpen = useUi((s) => s.shortcutsOpen);
   const setShortcutsOpen = useUi((s) => s.setShortcutsOpen);
 
-  /* global shortcuts */
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
@@ -227,7 +223,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [router, setPaletteOpen, setShortcutsOpen]);
 
-  /* active-alert badge in the page title */
   React.useEffect(() => {
     const count = (alerts ?? []).filter((a) => a.status === "active").length;
     if (count > 0 && !document.title.startsWith("(")) {
@@ -278,7 +273,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
       )}
 
-      {/* mobile alerts sheet */}
+
       <DialogPrimitive.Root open={alertsOpen && isMobile} onOpenChange={setAlertsOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(7,8,6,0.7)", backdropFilter: "blur(4px)" }} />

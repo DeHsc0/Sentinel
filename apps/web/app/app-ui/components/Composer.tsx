@@ -5,8 +5,6 @@ import { ArrowUp, Square, X } from "lucide-react";
 import { t } from "../../landing/tokens";
 import { classifyEntity, truncateKey } from "../lib/addresses";
 
-/* Composer: auto-growing textarea, Enter to send, Shift+Enter newline,
-   stop while streaming, paste-a-mint helper. Chat-only, no persistence. */
 
 export type ComposerProps = {
   value: string;

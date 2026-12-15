@@ -54,7 +54,6 @@ function ConversationRow({ convo, active, onOpen }: { convo: Conversation; activ
   const { data: alerts } = useAlerts();
   const hasActiveAlert = (alerts ?? []).some((a) => a.status === "active");
 
-  /* All sidebar mutations write the query cache directly — nothing refetches. */
   const patchCache = (fn: (c: Conversation) => Conversation) => {
     qc.setQueryData<Conversation[]>(["conversations"], (old) => (old ?? []).map((c) => (c.id === convo.id ? fn(c) : c)));
   };
@@ -73,7 +72,6 @@ function ConversationRow({ convo, active, onOpen }: { convo: Conversation; activ
   };
 
   const del = () => {
-    /* optimistic: remove immediately; restore on failure */
     const snapshot = qc.getQueryData<Conversation[]>(["conversations"]);
     qc.setQueryData<Conversation[]>(["conversations"], (old) => (old ?? []).filter((c) => c.id !== convo.id));
     if (active) router.push("/app");

@@ -6,7 +6,6 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, X } from "lucide-react";
 import { t } from "./tokens";
 
-/* ---------------------------------- Button --------------------------------- */
 
 type BtnProps = {
   variant?: "primary" | "secondary" | "ghost";
@@ -78,7 +77,6 @@ export function Btn({
   );
 }
 
-/* --------------------------------- Panel ----------------------------------- */
 
 export function Panel({
   style,
@@ -100,7 +98,6 @@ export function Panel({
   );
 }
 
-/* ------------------------------- Source tags -------------------------------- */
 
 export function SourceTag({ source }: { source: "coingecko" | "on-chain" }) {
   const label = source === "coingecko" ? "CoinGecko" : "On-chain";
@@ -171,7 +168,6 @@ export function StatusPill({
   );
 }
 
-/* ------------------------- Radix Dialog (styled shell) ----------------------- */
 
 export function Sheet({
   open,
@@ -254,7 +250,6 @@ export function Sheet({
   );
 }
 
-/* ------------------------- Radix Select (styled field) ---------------------- */
 
 export function SelectField({
   value,
@@ -341,7 +336,6 @@ export function SelectField({
   );
 }
 
-/* --------------------------------- Section ---------------------------------- */
 
 export function Section({
   id,

@@ -14,7 +14,7 @@ export async function POST( req : NextRequest ) {
     if (!userId) {
 
         return NextResponse.json({ message: "Unauthorized", success: false }, { status: 401 });
-    
+
     }
 
     const body = await req.json()
@@ -49,7 +49,7 @@ export async function POST( req : NextRequest ) {
             const title = await  model.invoke([
 
                 { role : "system" , content : `
-        
+
                     Your task is to generate a short, meaningful title based on the user's query.
 
                     Output Rules
@@ -86,7 +86,7 @@ export async function POST( req : NextRequest ) {
                     Title: Friendly Greeting
 
                     User: "How can you help me?"
-        
+
                 ` },
                 { role : "human" , content : validData.data.userQuery }
 
@@ -113,39 +113,35 @@ export async function POST( req : NextRequest ) {
             const ownsConvo = await redis.get(`${userId}__${validData.data.conversationId}`)
 
             if (!ownsConvo) {
-                
+
                 const conversation = await db.orm.public.Conversation
                 .where((convo) => convo.id.eq(id))
                 .where((convo) => convo.userid.eq(userId))
                 .first()
-        
+
                 if(!conversation) {
                     send({ type: "error", message: "Conversation does not exist" })
                     controller.close()
                     return
                 }
-        
+
                 await redis.set(`${userId}__${conversation.id}` , 1)
                 await redis.expire(`${userId}__${conversation.id}` , 60 * 60 * 2)
 
             }
 
             conversationId = validData.data.conversationId
-            
+
         }
 
         const agent = await getAgent(userId, conversationId)
 
-            // Accumulates partial tool_call args across streamed chunks so we can
-            // extract the `intent` argument once the full JSON has arrived.
             const toolCalls = new Map<number, { name: string, args: string, started: boolean, intentSent: boolean }>()
 
-            // Full streamed answer, persisted to the chat history queue at the end.
             let agentResponse = ""
 
             try {
 
-                // First event: the resolved conversation id (created here when omitted).
                 send({ type: "meta", conversationId })
 
                 for await (const [token] of await agent.stream({
@@ -174,12 +170,10 @@ export async function POST( req : NextRequest ) {
 
                 })) {
 
-                    // Tool result message -> not for the user, skip
                     if (token instanceof ToolMessage) continue
 
                     const toolCallChunks = token instanceof AIMessageChunk ? token.tool_call_chunks : undefined
 
-                    // Model is calling tools -> surface the activity/intent
                     if (toolCallChunks?.length) {
 
                         for (const chunk of toolCallChunks) {
@@ -214,7 +208,6 @@ export async function POST( req : NextRequest ) {
                                     }
 
                                 } catch {
-                                    // args not complete yet, keep waiting
                                 }
 
                             }
@@ -225,7 +218,6 @@ export async function POST( req : NextRequest ) {
 
                     }
 
-                    // Final answer tokens
                     const content = token.content
 
                     if (typeof content === "string" && content.length > 0) {
@@ -247,8 +239,6 @@ export async function POST( req : NextRequest ) {
                     }
                 }
 
-                // Persist the turn: enqueue for the store-chat worker (3 attempts,
-                // exponential backoff are set as queue defaults).
                 if (agentResponse.length > 0) {
                     try {
                         await storeChatQueue.add(
@@ -275,7 +265,7 @@ export async function POST( req : NextRequest ) {
 
     })
 
-     
+
 
     return new Response(stream, {
         status: 200,

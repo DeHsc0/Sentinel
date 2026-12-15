@@ -2,10 +2,6 @@
 
 import bs58 from "bs58";
 
-/* Client authentication for the Sentinel API.
-   Contract (app/api/auth): POST /api/auth/nonce { address } -> { nonce }
-   (nonce is a Redis key, 10-minute TTL), then POST /api/auth with the signed
-   SIWS message; the response sets the httpOnly session cookie. */
 
 const NONCE_TTL_MS = 10 * 60 * 1000;
 

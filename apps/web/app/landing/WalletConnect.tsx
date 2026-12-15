@@ -48,8 +48,6 @@ export function WalletConnect({
   React.useEffect(() => {
     if (!connected || !publicKey) return;
     setOpen(false);
-    // Connecting proves wallet ownership but not a session: the sign-message
-    // login flow completes on /login, which then routes into the app.
     router.push("/login");
   }, [connected, publicKey, router]);
 

@@ -66,7 +66,6 @@ function Caret() {
   );
 }
 
-/* Consecutive tool parts group into one card; other parts render in order. */
 function PartsRenderer({
   parts,
   confirmation,

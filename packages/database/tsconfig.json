@@ -1,13 +1,9 @@
 {
   "extends" : "@repo/typescript-config/base.json",
   "compilerOptions": {
-    // File Layout
     "rootDir": "./",
     "outDir": "./dist",
 
-    // Prisma 8's internal types (e.g. NoCollectionClasses) are not exported
-    // from its packages, so declaration emit can never name them (TS2883).
-    // Consumers resolve types straight from the source files instead.
     "declaration": false,
     "declarationMap": false
   }

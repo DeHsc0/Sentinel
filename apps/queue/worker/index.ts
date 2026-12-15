@@ -57,7 +57,7 @@ const monitorWorker = new Worker<monitorJobData>("onchain-monitor" , async job =
     );
 
     if (!execTool) return
-    
+
     const rawOutput : string = await execTool.invoke({ code : data.checkCode ,  intent : "Async"})
 
     console.log("\n\n\n\n Before Output Variable :" , rawOutput , "\n\n\n\n" )
@@ -68,9 +68,6 @@ const monitorWorker = new Worker<monitorJobData>("onchain-monitor" , async job =
 
     if ( output.fired ) {
 
-        /* BullMQ rejects custom job ids containing ":" ("Custom Id cannot
-           contain :"), which silently killed every notification enqueue.
-           Use dashes, log failures, and clean up finished jobs. */
         try {
 
             await notificationQueue.add( `notify-user-${data.alertId}` , { data : output.data , message :  output.message , telegramChatId : data.telegramChatId , title : data.title , description : data.description , alertId : data.alertId} , { jobId : `notify-user-${data.alertId}` , removeOnComplete : true , removeOnFail : true })
@@ -100,21 +97,21 @@ const storeChatWorker = new Worker<storeChatData>("store-chat" , async job => {
         userQuery : data.userQuery
 
     })
-    
+
 
 } , { connection })
 
 const notificationWorker = new Worker<notificationJobData>("notifications" , async job => {
 
     const data = job.data
-    
+
     const message = await model.invoke([
 
         { 
             "role" : "system",
-            
+
             "content" : `
-            
+
             You write user-facing notifications for Sentinel when a Solana alert fires.
 
             The alert has fired. Write a concise, clear notification explaining what triggered it, using only the supplied alert title, description, trigger message, and result data. Include relevant values and units exactly as provided. Do not invent prices, timestamps, transactions, causes, or other details.
@@ -122,23 +119,23 @@ const notificationWorker = new Worker<notificationJobData>("notifications" , asy
             If the result does not provide enough detail to explain the trigger, say that the alert fired but its details are unavailable.
 
             Output only the notification text, in 1-3 short sentences. Use a calm, direct tone; no preamble or markdown.
-            
+
             Alert Info: 
             Title : ${data.title}
             Description : ${data.description} 
             Additional Data : ${data.data }
             Message : ${data.message}
-            
+
             `
-    
+
         }
     ])
 
     const bot = getBot()
 
     await bot.api.sendMessage( data.telegramChatId , message.content as string )
-    
+
     const alert = await db.orm.public.Alerts.where((alert) => alert.id.eq(data.alertId)).update({ status : "inactive" })
-    
+
 
 }, { connection })

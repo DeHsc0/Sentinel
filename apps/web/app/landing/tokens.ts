@@ -71,7 +71,6 @@ export const t = {
 
 export type Tokens = typeof t;
 
-/* App-surface tokens (chat / sidebar / panels). Same visual language as the landing. */
 export const app = {
   sidebarWidth: 284,
   sidebarCollapsed: 64,

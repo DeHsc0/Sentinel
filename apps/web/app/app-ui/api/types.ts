@@ -1,10 +1,8 @@
-/* Typed contract between the UI and the backend. The real endpoints and the
-   sample-data mock both implement these interfaces; swap them in api/index.ts. */
 
 export type Conversation = {
   id: string;
   title: string;
-  createdAt: string; // ISO
+  createdAt: string;
   pinned?: boolean;
 };
 
@@ -26,7 +24,7 @@ export type EntityPart = {
 export type ToolCallPart = {
   type: "tool";
   id: string;
-  tool: string; // adapter-level human label, e.g. "CoinGecko · Token data"
+  tool: string;
   status: "queued" | "running" | "done" | "failed";
   summary?: string;
   error?: string;
@@ -34,7 +32,6 @@ export type ToolCallPart = {
   output?: string;
 };
 
-/* Structured result payloads. Rendered by the matching card components. */
 export type TokenRiskData = {
   type: "tokenRisk";
   name: string;
@@ -46,7 +43,7 @@ export type TokenRiskData = {
   liquidity: number;
   holders: number;
   top10SharePct: number;
-  holderShares: number[]; // largest first, % of supply
+  holderShares: number[];
   mintAuthority: "revoked" | "active";
   freezeAuthority: "revoked" | "active";
   riskNote: string;
@@ -116,7 +113,7 @@ export type ActionState =
 
 export type ActionConfirmationData = {
   type: "actionConfirmation";
-  action: string; // plain-language summary of what will happen
+  action: string;
   preview: ActionPreviewData;
   signerWallet: string;
   state: ActionState;
@@ -154,8 +151,6 @@ export type ChatMessage = {
   createdAt: string;
 };
 
-/* Matches the backend Alerts model exactly:
-   { id, title, description, status: active|inactive, createdAt }. */
 export type AlertStatus = "active" | "inactive";
 
 export type Alert = {
@@ -175,9 +170,8 @@ export type AppStatus = {
   sources: { label: string; live: boolean }[];
 };
 
-/* ---- streaming events, exactly what POST /api/query emits ---- */
 export type StreamEvent =
-  | Conversation // a newly created conversation row, streamed bare (no type field)
+  | Conversation
   | { type: "meta"; conversationId: string }
   | { type: "intent"; name: string; intent?: string }
   | { type: "token"; content: string }
@@ -190,14 +184,14 @@ export interface SentinelApi {
   renameConversation(id: string, title: string): Promise<void>;
   pinConversation(id: string, pinned: boolean): Promise<void>;
   streamQuery(
-    conversationId: string | undefined, // undefined = backend creates the conversation
+    conversationId: string | undefined,
     userQuery: string,
     handlers: {
       onEvent: (event: StreamEvent) => void;
       onDone: () => void;
       onError: (message: string) => void;
     }
-  ): () => void; // returns a cancel function
+  ): () => void;
   pollPendingSign(
     conversationId: string
   ): Promise<{ pending: boolean; action?: string; unsignedTransaction?: string }>;
@@ -205,6 +199,6 @@ export interface SentinelApi {
   submitDeclined(conversationId: string): Promise<void>;
   listAlerts(): Promise<Alert[]>;
   telegramStatus(): Promise<TelegramStatus>;
-  telegramLinkToken(): Promise<string>; // deep-link token for the bot
+  telegramLinkToken(): Promise<string>;
   appStatus(): Promise<AppStatus>;
 }

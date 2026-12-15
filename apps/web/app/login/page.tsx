@@ -256,7 +256,6 @@ export default function LoginPage() {
     if (!account) return;
     setStatus("idle");
     authenticate(account);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account]);
 
   const shortAddress = account

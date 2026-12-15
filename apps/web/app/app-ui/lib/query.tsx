@@ -4,15 +4,11 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { api } from "../api";
 
-/* TanStack Query is the only place that touches `api` from components. */
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [client] = React.useState(
     () =>
       new QueryClient({
-        /* No background refetching, ever. A query fetches once when it has no
-           cached data; after that the UI reads the cache. Fresh data arrives
-           through the SSE stream (conversation row) or the zustand live store. */
         defaultOptions: {
           queries: {
             staleTime: Infinity,

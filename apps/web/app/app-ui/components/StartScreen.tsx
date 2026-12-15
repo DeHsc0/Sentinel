@@ -5,8 +5,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { t } from "../../landing/tokens";
 import { Composer } from "./Composer";
 
-/* Single-viewport start screen. No scroll: heading, one line, a few
-   suggestions, and the composer, centered. */
 
 const suggestions = [
   "Run due diligence on a token",

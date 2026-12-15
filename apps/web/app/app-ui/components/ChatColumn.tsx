@@ -21,15 +21,13 @@ import { TelegramDialog } from "./TelegramDialog";
 import type { ActionConfirmationData, Conversation } from "../api/types";
 import { authenticateWithWallet } from "../lib/auth";
 
-/* Chat column for one conversation. Owns: streaming lifecycle, the sign loop,
-   unsent drafts, and the empty-state start screen. */
 
 export function ChatColumn({
   conversationId,
   onOpenMobileNav,
   onToggleSidebar,
 }: {
-  conversationId: string | null; // null = home (start screen, no conversation yet)
+  conversationId: string | null;
   onOpenMobileNav: () => void;
   onToggleSidebar: () => void;
 }) {
@@ -57,9 +55,6 @@ export function ChatColumn({
   const [telegramOpen, setTelegramOpen] = React.useState(false);
   const liveMsgs = liveMessagesMap[conversationId ?? ""] ?? [];
   const streamingAgentId = sending ? liveMsgs[liveMsgs.length - 1]?.id : undefined;
-  /* Live intent line: shown while the agent works, hidden once answer text
-     starts streaming. Driven by the SSE intent events (coingecko_execute's
-     `intent` arg; other tools get a human-readable label). */
   const agentStreaming = liveMsgs[liveMsgs.length - 1];
   const answerStarted = !!agentStreaming?.parts.some((p) => p.type === "markdown" && p.text.length > 0);
   const statusLine =
@@ -69,7 +64,6 @@ export function ChatColumn({
         : "Thinking…"
       : null;
 
-  /* ----------------------------- send / stream ---------------------------- */
 
   const send = React.useCallback(
     async (text: string, opts?: { key?: string; noConversation?: boolean }) => {
@@ -82,9 +76,6 @@ export function ChatColumn({
       let activeKey = key;
       cancelRef.current = api.streamQuery(serverId, text, {
         onEvent: (event) => {
-          /* A bare conversation row (no type field) = the backend just created
-             the conversation. Put it in the conversations cache directly and
-             move to the canonical URL. No refetch anywhere. */
           if (!("type" in event)) {
             const row = event as Conversation;
             qc.setQueryData<Conversation[]>(["conversations"], (old) => {
@@ -103,8 +94,6 @@ export function ChatColumn({
             useUi.getState().endStream(activeKey, event.message);
             return;
           }
-          /* The backend also emits the resolved id as a meta event; a no-op
-             when the row event already migrated the keys. */
           if (event.type === "meta" && event.conversationId && event.conversationId !== activeKey) {
             useUi.getState().migrateStream(activeKey, event.conversationId);
             activeKey = event.conversationId;
@@ -115,8 +104,6 @@ export function ChatColumn({
         },
         onDone: () => {
           useUi.getState().endStream(activeKey);
-          /* Live messages stay in the store as the session's source of truth;
-             the persisted copy is only read on the next full load. */
           void pollSign(activeKey);
         },
         onError: (message) => {
@@ -126,8 +113,6 @@ export function ChatColumn({
       });
 
       async function pollSign(key: string) {
-        /* The kit-side sign bridge pushes a pending transaction after an action
-           tool runs. Poll briefly, then hand it to the user's wallet. */
         for (let i = 0; i < 10 && !finalError; i++) {
           const pending = await api.pollPendingSign(key);
           if (!pending.pending) {
@@ -138,7 +123,6 @@ export function ChatColumn({
             visible: true,
             state: "awaiting-signature",
           });
-          /* attach a confirmation card to the live agent message */
           const state = useUi.getState();
           const msgs = [...(state.liveMessages[key] ?? [])];
           const agent = msgs[msgs.length - 1];
@@ -153,15 +137,13 @@ export function ChatColumn({
             msgs[msgs.length - 1] = { ...agent, parts: [...agent.parts, { type: "data", data: card }] };
             useUi.setState({ liveMessages: { ...state.liveMessages, [key]: msgs } });
           }
-          return; // signing is driven by the card handlers
+          return;
         }
       }
     },
     [conversationId, sending, qc, publicKey, router]
   );
 
-  /* Consume a handed-over query: "Ask agent about this" from the alerts panel.
-     One read, then cleared. Runs on home (no conversation) or on the matching one. */
   const sentPending = React.useRef(false);
   React.useEffect(() => {
     if (sentPending.current) return;
@@ -179,11 +161,8 @@ export function ChatColumn({
       if (conversationId) void send(pending.text);
       else void send(pending.text, { key: "home-pending", noConversation: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
 
-  /* Start-screen stream state: the home page waits for the server-assigned
-     conversation id, then navigates. Surface errors here, not the chat list. */
   const [homeSending, setHomeSending] = React.useState(false);
   const [homeError, setHomeError] = React.useState<string | null>(null);
   React.useEffect(() => {
@@ -195,10 +174,8 @@ export function ChatColumn({
       setHomeSending(false);
       setHomeError(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live?.status, live?.error]);
 
-  /* --------------------------- confirm & sign flow ------------------------- */
 
   const confirmAndSign = React.useCallback(async () => {
     if (!conversationId) return;
@@ -228,7 +205,6 @@ export function ChatColumn({
         try {
           await api.submitDeclined(conversationId);
         } catch {
-          /* ignore */
         }
         useUi.getState().setSignState(conversationId, {
           visible: false,
@@ -246,13 +222,11 @@ export function ChatColumn({
     try {
       await api.submitDeclined(conversationId);
     } catch {
-      /* ignore */
     }
     useUi.getState().setSignState(conversationId, { visible: false, state: "rejected" });
     await send("Transaction result: the user rejected the transaction before signing.");
   }, [conversationId, send]);
 
-  /* --------------------------------- header -------------------------------- */
 
   const { data: conversations } = useConversations();
   const title = React.useMemo(
@@ -279,7 +253,7 @@ export function ChatColumn({
       }}
       aria-label="Chat"
     >
-      {/* header */}
+
       <header
         style={{
           height: 56,
@@ -362,7 +336,7 @@ export function ChatColumn({
         </div>
       </header>
 
-      {/* body */}
+
       {isHome ? (
         <StartScreen
           draft={draft}
@@ -373,8 +347,6 @@ export function ChatColumn({
             setHomeSending(true);
             setHomeError(null);
             setDraft("home", "");
-            /* No client-side id: the backend creates the conversation and the
-               `meta` SSE event carries the real one; send() navigates on it. */
             void send(text, { key: "home-pending", noConversation: true });
           }}
         />

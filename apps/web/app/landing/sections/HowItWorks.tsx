@@ -169,7 +169,7 @@ export function HowItWorks() {
       </div>
 
       <div ref={railRef} style={{ position: "relative", display: "grid", gridTemplateColumns: "auto 1fr", gap: t.space.xl }}>
-        {/* scroll progress rail */}
+
         <div
           aria-hidden="true"
           style={{

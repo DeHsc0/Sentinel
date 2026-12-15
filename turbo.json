@@ -13,7 +13,9 @@
     "LANGSMITH_ENDPOINT",
     "LANGSMITH_TRACING",
     "OPENAI_API_KEY",
-    "REDIS_URL"
+    "REDIS_URL",
+    "NEXT_PUBLIC_RPC_URL",
+    "NEXT_PUBLIC_SENTINEL_API_MODE"
   ],
   "tasks": {
     "build": {

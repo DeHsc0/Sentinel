@@ -1,11 +1,9 @@
 {
   "extends" : "@repo/typescript-config/base.json",
   "compilerOptions": {
-    // File Layout
     "rootDir": "./",
     "outDir": "./dist",
 
-    // Exports resolve to source types; declaration emit is not needed.
     "declaration": false,
     "declarationMap": false
   }

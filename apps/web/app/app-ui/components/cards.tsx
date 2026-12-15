@@ -85,7 +85,6 @@ function Flag({ ok, label }: { ok: boolean; label: string }) {
   );
 }
 
-/* ------------------------------- TokenRiskCard ------------------------------ */
 
 export function TokenRiskCard({ data }: { data: TokenRiskData }) {
   return (
@@ -128,7 +127,7 @@ export function TokenRiskCard({ data }: { data: TokenRiskData }) {
           </div>
         </div>
 
-        {/* holder distribution, largest first */}
+
         <div>
           <div style={{ display: "flex", height: 12, borderRadius: t.radius.full, overflow: "hidden", gap: 2 }}>
             {data.holderShares.map((share, i) => (
@@ -156,7 +155,6 @@ export function TokenRiskCard({ data }: { data: TokenRiskData }) {
   );
 }
 
-/* ------------------------------ WalletScanCard ------------------------------ */
 
 export function WalletScanCard({ data }: { data: WalletScanData }) {
   const [sortDesc, setSortDesc] = React.useState(true);
@@ -239,7 +237,6 @@ export function WalletScanCard({ data }: { data: WalletScanData }) {
   );
 }
 
-/* ----------------------------- ActionPreviewCard ---------------------------- */
 
 function PreviewRows({ preview }: { preview: ActionPreviewData }) {
   if (preview.kind === "swap") {
@@ -286,7 +283,6 @@ export function ActionPreviewCard({ preview }: { preview: ActionPreviewData }) {
   );
 }
 
-/* --------------------------- ActionConfirmationCard ------------------------- */
 
 const stateMeta: Record<ActionConfirmationData["state"], { label: string; color: string }> = {
   proposed: { label: "needs your signature", color: t.color.accent },
@@ -406,7 +402,6 @@ export function ActionConfirmationCard({
   );
 }
 
-/* ------------------------------- AlertCreatedCard --------------------------- */
 
 const metricLabels: Record<AlertCreatedData["condition"]["metric"], string> = {
   "price-move": "Price move",

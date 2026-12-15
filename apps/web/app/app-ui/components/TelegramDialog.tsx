@@ -9,7 +9,6 @@ import { api } from "../api";
 import { useQueryClient } from "@tanstack/react-query";
 import { setMockTelegramConnected } from "../api/mock";
 
-/* Bot username placeholder — change it once the Sentinel bot is live. */
 const BOT_USERNAME = "your_sentinel_bot";
 
 const dialogContent: React.CSSProperties = {
@@ -43,13 +42,11 @@ export function TelegramDialog({ open, onOpenChange }: { open: boolean; onOpenCh
 
   const command = `/start ${token || "YOUR_LINK_HASH"}`;
 
-  /* Manual check only — the user presses the button after sending /start. */
   const checkNow = async () => {
     setChecking(true);
     try {
       const status = await api.telegramStatus();
       if (status.connected) {
-        /* Cache write, not a refetch. */
         qc.setQueryData(["telegram"], status);
         setMockTelegramConnected(true);
         toast.success("Telegram connected. Alerts will arrive here.");

@@ -10,11 +10,6 @@ import type {
   WalletScanData,
 } from "./types";
 
-/* ============================================================================
-   SAMPLE DATA — mock adapter. Nothing in this file represents real market,
-   wallet, or alert data. It exists so the interface can be built and reviewed
-   before every backend endpoint ships. Never present this data as real.
-   ========================================================================== */
 
 const SAMPLE_TOKEN_RISK: TokenRiskData = {
   type: "tokenRisk",
@@ -233,7 +228,6 @@ export const mockApi: SentinelApi = {
     (async () => {
       await delay(300);
       if (cancelled) return;
-      /* The real backend emits the resolved conversation id as the first event. */
       handlers.onEvent({ type: "meta", conversationId: key });
       const lower = userQuery.toLowerCase();
       if (lower.includes("slrp") || lower.includes("token") || lower.includes("due diligence")) {
@@ -249,8 +243,6 @@ export const mockApi: SentinelApi = {
         await delay(700);
         if (cancelled) return;
         handlers.onDone();
-        /* In mock mode the full sample answer (tool cards + risk card) is already
-           in SAMPLE_MESSAGES; a reload after this point shows it. */
         SAMPLE_MESSAGES[key] = [
           {
             id: `mock-${Date.now()}-user`,
