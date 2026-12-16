@@ -1,159 +1,118 @@
-# Turborepo starter
+# Sentinel
 
-This Turborepo starter is maintained by the Turborepo core team.
+Sentinel is a non-custodial AI co-pilot for the Solana ecosystem. It brings token research, wallet analysis, on-chain actions, and ongoing monitoring into a conversational web app.
 
-## Using this example
+The agent combines market information from CoinGecko with Solana tools, and distinguishes between market data and on-chain observations. It can help users investigate tokens and wallets, work with swaps and other Solana actions, and create alerts for events such as price changes, liquidity shifts, holder concentration, or wallet activity. Alerts are evaluated in the background and can be delivered through Telegram.
 
-Run the following command:
+Sentinel does not hold users' private keys. When an action requires a transaction signature, the user reviews and approves it with their connected wallet.
 
-```sh
-npx create-turbo@latest
+## What Sentinel does
+
+- **Research tokens and markets** using CoinGecko data, including prices, volume, liquidity, holders, and token trends.
+- **Inspect wallets and on-chain data** with Solana tools, including checks such as token balances and mint or freeze authorities.
+- **Prepare Solana actions** such as swaps, limit orders, NFT operations, domain management, and Blinks. The user signs transactions with their own wallet.
+- **Monitor custom conditions** and send Telegram notifications when an alert fires.
+- **Keep chat history** in conversations associated with the connected user.
+
+## Project structure
+
+This is a Bun workspaces monorepo orchestrated with Turborepo.
+
+| Path | Purpose |
+| --- | --- |
+| `apps/web` | Next.js web app, wallet sign-in, chat interface, AI agent, and API routes |
+| `apps/bot` | Telegram bot used to connect a user's Telegram account and deliver notifications |
+| `apps/queue` | BullMQ queues and workers for alert monitoring, notifications, and chat storage |
+| `packages/database` | PostgreSQL data access and schema for users, conversations, chats, and alerts |
+| `packages/config` | Shared CoinGecko MCP and Redis clients |
+| `packages/ui` | Shared UI package |
+| `packages/eslint-config` | Shared ESLint configurations |
+| `packages/typescript-config` | Shared TypeScript configurations |
+
+## Technology
+
+- Next.js, React, and TypeScript
+- Bun workspaces and Turborepo
+- LangChain and LangGraph for the AI agent and conversation checkpoints
+- CoinGecko MCP and Solana Agent Kit for data and Solana tools
+- PostgreSQL with pgvector and Redis
+- BullMQ for background jobs
+- Telegram via grammY
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 24 or newer
+- Bun 1.3.13
+- A PostgreSQL database and a Redis instance
+- API credentials for the services you want to use (see [Configuration](#configuration))
+
+Install dependencies from the repository root:
+
+```bash
+bun install
 ```
 
-## What's inside?
+Create a `.env.local` file in the repository root and configure the required services. Then start the workspace development tasks:
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+bun dev
 ```
 
-Without global `turbo`, use your package manager:
+The web app is served at [http://localhost:3000](http://localhost:3000).
 
-```sh
-cd my-turborepo
-npx turbo build
-bun exec turbo build
-bun exec turbo build
+## Configuration
+
+Set server-side variables in the root `.env.local` file:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string used by the database package |
+| `REDIS_URL` | Redis connection string used for agent memory, queues, and short-lived state |
+| `JWT_SECRET` | Secret used to sign authentication tokens |
+| `OPENAI_API_KEY` | API key used by the configured chat model provider |
+| `COINGECKO_PRO_API_KEY` | CoinGecko API key used by the MCP integration |
+| `BOT_TOKEN` | Telegram bot token; needed for Telegram account linking and alert delivery |
+
+Optional variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `COINGECKO_ENVIRONMENT` | CoinGecko environment; defaults to `pro` |
+| `NEXT_PUBLIC_RPC_URL` | Solana RPC endpoint; defaults to Solana mainnet-beta's public endpoint |
+| `LANGSMITH_API_KEY`, `LANGSMITH_ENDPOINT`, `LANGSMITH_TRACING`, `LANGSMITH_AGENT_ID`, `LANGSMITH_AGENT_ENVIRONMENT` | Optional LangSmith tracing configuration |
+| `NEXT_PUBLIC_SENTINEL_API_MODE` | Set to `mock` to use the web app's mock API mode; otherwise the app uses its real API |
+
+Keep secrets out of source control. The Telegram bot is optional for general chat, but Telegram alerts require a configured bot token and a linked Telegram account.
+
+## Common commands
+
+Run these from the repository root:
+
+```bash
+bun dev            # Start development tasks across the workspaces
+bun run build      # Build all apps and packages
+bun run start      # Build, then start workspace services
+bun run lint       # Run workspace lint tasks
+bun run check-types # Run workspace type checks
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+To run a task for one workspace, use Turborepo filters, for example:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+bun exec turbo run dev --filter=web
+bun exec turbo run build --filter=web
 ```
 
-Without global `turbo`:
+## Docker
 
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
+The Compose configuration runs the published `harshalso9/sentinel:latest` image, reads configuration from `.env.local`, and maps the web app to `http://localhost:3010` on the host:
+
+```bash
+docker compose up -d
 ```
 
-### Develop
+## Important note
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Sentinel provides research and transaction tooling, not financial advice. Market data can be incomplete or delayed, and on-chain transactions may be irreversible. Verify information and review each transaction in your wallet before signing.
