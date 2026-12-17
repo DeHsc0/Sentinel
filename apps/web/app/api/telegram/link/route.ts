@@ -20,7 +20,7 @@ export async function GET ( req : NextRequest ) {
 
     await redis.set(hash , userId )
 
-    await redis.expire(userId , 60 * 5)
+    await redis.expire( hash , 60 * 5)
 
     return NextResponse.json({
 

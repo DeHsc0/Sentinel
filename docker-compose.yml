@@ -1,6 +1,6 @@
 services:
   app:
-    image: harshalso9/sentinel:latest
+    image: sentinel
     env_file: .env.local
     ports:
       - "127.0.0.1:3010:3000"

@@ -247,6 +247,11 @@ export async function POST( req : NextRequest ) {
                                 conversationId,
                                 userQuery: validData.data.userQuery,
                                 agentResponse,
+                            }, {
+
+                                removeOnComplete : true,
+                                removeOnFail : true
+
                             }
                         )
                     } catch (e) {

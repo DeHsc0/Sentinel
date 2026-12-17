@@ -6,7 +6,7 @@ export async function getCheckpointer () {
     
         process.env.REDIS_URL!, 
         {
-            defaultTTL: 60, 
+            defaultTTL: 2, 
             refreshOnRead: true
         }
     )
