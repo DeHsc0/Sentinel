@@ -1,4 +1,5 @@
 import { RedisSaver } from "@langchain/langgraph-checkpoint-redis"
+import { Memory } from "mem0ai/oss";
 
 export async function getCheckpointer () {
     
@@ -12,5 +13,28 @@ export async function getCheckpointer () {
     )
 
     return checkpointer
+
+}
+
+export async function getMem0 () {
+
+    const mem0 = new Memory({
+
+        llm : {
+
+            provider : "openai",
+            config : {
+
+                baseURL : "", 
+                apiKey : process.env.OPENAI_API_KEY,
+                model : ""
+
+            }
+
+        }
+
+    })
+
+    return mem0
 
 }
