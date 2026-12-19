@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
 
         })
 
-        const token = jwt.sign({ id : user.id } , process.env.JWT_SECRET! )
+        const token = jwt.sign({ id : user.id } , process.env.JWT_SECRET! , { expiresIn : "30d" , algorithm : "HS256"} )
 
         const response = NextResponse.json({ authenticated : true })
 
