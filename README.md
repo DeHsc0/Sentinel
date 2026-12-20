@@ -13,6 +13,7 @@ Sentinel does not hold users' private keys. When an action requires a transactio
 - **Prepare Solana actions** such as swaps, limit orders, NFT operations, domain management, and Blinks. The user signs transactions with their own wallet.
 - **Monitor custom conditions** and send Telegram notifications when an alert fires.
 - **Keep chat history** in conversations associated with the connected user.
+- **Remember long-term context** through Mem0, which provides persistent memory for the AI agents.
 
 ## Project structure
 
@@ -34,6 +35,7 @@ This is a Bun workspaces monorepo orchestrated with Turborepo.
 - Next.js, React, and TypeScript
 - Bun workspaces and Turborepo
 - LangChain and LangGraph for the AI agent and conversation checkpoints
+- Mem0 for agent long-term memory
 - CoinGecko MCP and Solana Agent Kit for data and Solana tools
 - PostgreSQL with pgvector and Redis
 - BullMQ for background jobs
