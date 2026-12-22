@@ -36,6 +36,12 @@ export function registerBotCommands (): void {
 
     })
 
+    bot.command("test" , async (ctx) => {
+
+        await ctx.reply("123")
+
+    })
+
 }
 
 export async function startBot (): Promise<void> {
